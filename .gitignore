@@ -2,3 +2,5 @@ undefined/
 *.png.tmp
 mundo*.txt
 mundo*.json
+__pycache__/
+.shot-*.js
