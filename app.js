@@ -3288,22 +3288,8 @@ const EVENTOS = [
       {texto: '1 épica + 800 monedas + 10 Poké Ball',
         monedas: 800, epicas: 1, bolas: {roja: 10}}
     ]
-  },
-  {
-    /* Pachamanga Fest Navideño + LIGA DE JUJUY (12/12/2026, Club Luján, 15 a 20 hs). Modo torneo: la historia de siempre queda guardada y durante el evento se juega una
-       carrera APARTE contra los 10 líderes de `torneo.lista` (en orden, sin requisitos, dificultad media, todos conservan sus Pokémon). Los primeros `cupos` en
-       completarla clasifican a la eliminatoria del escenario (octavos, cuartos, semis y final). El servidor los anota en torneo_clasificados (index.js). */
-    slug: 'navidad-liga-2026-12',
-    nombre: 'PACHAMANGA FEST NAVIDEÑA · LIGA DE JUJUY',
-    inicio: '2026-12-12T15:00:00-03:00',
-    fin:    '2026-12-12T20:00:00-03:00',
-    subtitulo: 'Ganale a los 10 líderes en orden: los primeros 16 pasan a la eliminatoria del escenario',
-    torneo: {
-      lista: ['g1', 'g2', 'g3', 'g4', 'g7', 'g8', 'g11', 'g12', 'g15', 'g17'],
-      cupos: 16,
-      fuerzaBase: 40, fuerzaPaso: 4   // tope de fuerza de los Pokémon del líder n = 40 + 4n (44 … 80): nivel MEDIO
-    }
   }
+  /* 05/12 Zeta: evento del 12/12 apagado por el momento (el trabajo está en la rama evento-12dic) */
 ];
 
 /* =================== DÍAS TEMÁTICOS (noviembre 2026) ===================
