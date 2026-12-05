@@ -566,7 +566,7 @@ let currentEstado = 'all';   // 'all' | 'shiny' | 'dup'
 const ECONOMIA = {
   desde: '2026-11-02T00:00:00-03:00',
   antes:   {sobre: 150, quizOk: 15, quizMal: 5,  ganar: 100, topeQuiz: 0,  bienvenida: 700},    // topeQuiz 0 = sin tope
-  despues: {sobre: 300, quizOk: 30, quizMal: 10, ganar: 115, topeQuiz: 40, bienvenida: 5700}    // 22/11 Zeta: 300 iniciales + 5.700 = 6.000 monedas en total (20 sobres de 300)
+  despues: {sobre: 500, quizOk: 50, quizMal: 15, ganar: 115, topeQuiz: 40, bienvenida: 9700}    // 02/12 Zeta: sobre 300→500 y quiz 30/10→50/15 (hasta 2.000 por día = 4 sobres, igual que antes con 1.200); 300 iniciales + 9.700 = 10.000 monedas en total (20 sobres de 500)
 };
 const economiaDe = ahora => (ahora >= Date.parse(ECONOMIA.desde) ? ECONOMIA.despues : ECONOMIA.antes);
 const PACK_COST = economiaDe(Date.now()).sobre;
@@ -641,12 +641,216 @@ const ESPECIALES = [
    frente:'images/especial/hoopa-desatado-frente.gif', espalda:'images/especial/hoopa-desatado-espalda.gif'},
   {id:10156, base:25, name:'Pikachu de Ash', type:'electric', rarity:'Legendario', region:'kanto', especial:true, bst:780,
    img:'images/especial/pikachu-ash-arte.png', icono:'images/especial/pikachu-ash-icono.png',
-   frente:'images/especial/pikachu-ash-frente.gif', espalda:'images/especial/pikachu-ash-espalda.gif'}
+   frente:'images/especial/pikachu-ash-frente.gif', espalda:'images/especial/pikachu-ash-espalda.gif'},
+  /* 29/11 Zeta: las MEGA, en prueba SÓLO en su cuenta (llegan únicamente por el regalo 'zeta-megas-prueba-20261129') hasta que decida liberarlas. Sprites de Showdown; escala calculada por altura real. */
+  {id:10033, base:3, escala:0.82, escalaE:0.84, name:'Mega Venusaur', type:'grass', type2:'poison', rarity:'Legendario', region:'kanto', especial:true, bst:625,
+   img:'images/especial/mega/venusaur-arte.png', icono:'images/especial/mega/venusaur-icono.png', frente:'images/especial/mega/venusaur-frente.gif', espalda:'images/especial/mega/venusaur-espalda.gif'},
+  {id:10035, base:6, escala:0.72, escalaE:0.54, name:'Mega Charizard Y', type:'fire', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:634,
+   img:'images/especial/mega/charizard-y-arte.png', icono:'images/especial/mega/charizard-y-icono.png', frente:'images/especial/mega/charizard-y-frente.gif', espalda:'images/especial/mega/charizard-y-espalda.gif'},
+  {id:10036, base:9, escala:0.72, escalaE:0.76, name:'Mega Blastoise', type:'water', rarity:'Legendario', region:'kanto', especial:true, bst:630,
+   img:'images/especial/mega/blastoise-arte.png', icono:'images/especial/mega/blastoise-icono.png', frente:'images/especial/mega/blastoise-frente.gif', espalda:'images/especial/mega/blastoise-espalda.gif'},
+  {id:10090, base:15, escala:1.01, escalaE:1.07, name:'Mega Beedrill', type:'bug', type2:'poison', rarity:'Legendario', region:'kanto', especial:true, bst:495,
+   img:'images/especial/mega/beedrill-arte.png', icono:'images/especial/mega/beedrill-icono.png', frente:'images/especial/mega/beedrill-frente.gif', espalda:'images/especial/mega/beedrill-espalda.gif'},
+  {id:10073, base:18, escala:0.96, escalaE:0.85, name:'Mega Pidgeot', type:'normal', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:579,
+   img:'images/especial/mega/pidgeot-arte.png', icono:'images/especial/mega/pidgeot-icono.png', frente:'images/especial/mega/pidgeot-frente.gif', espalda:'images/especial/mega/pidgeot-espalda.gif'},
+  {id:10278, base:36, escala:0.7, escalaE:0.68, name:'Mega Clefable', type:'fairy', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:583,
+   img:'images/especial/mega/clefable-arte.png', icono:'images/especial/mega/clefable-icono.png', frente:'images/especial/mega/clefable-frente.gif', espalda:'images/especial/mega/clefable-espalda.gif'},
+  {id:10037, base:65, escala:0.68, escalaE:0.71, name:'Mega Alakazam', type:'psychic', rarity:'Legendario', region:'kanto', especial:true, bst:600,
+   img:'images/especial/mega/alakazam-arte.png', icono:'images/especial/mega/alakazam-icono.png', frente:'images/especial/mega/alakazam-frente.gif', espalda:'images/especial/mega/alakazam-espalda.gif'},
+  {id:10279, base:71, escala:0.92, escalaE:0.97, name:'Mega Victreebel', type:'grass', type2:'poison', rarity:'Legendario', region:'kanto', especial:true, bst:590,
+   img:'images/especial/mega/victreebel-arte.png', icono:'images/especial/mega/victreebel-icono.png', frente:'images/especial/mega/victreebel-frente.gif', espalda:'images/especial/mega/victreebel-espalda.gif'},
+  {id:10071, base:80, escala:1.15, escalaE:1.12, name:'Mega Slowbro', type:'water', type2:'psychic', rarity:'Legendario', region:'kanto', especial:true, bst:590,
+   img:'images/especial/mega/slowbro-arte.png', icono:'images/especial/mega/slowbro-icono.png', frente:'images/especial/mega/slowbro-frente.gif', espalda:'images/especial/mega/slowbro-espalda.gif'},
+  {id:10038, base:94, escala:0.77, escalaE:0.73, name:'Mega Gengar', type:'ghost', type2:'poison', rarity:'Legendario', region:'kanto', especial:true, bst:600,
+   img:'images/especial/mega/gengar-arte.png', icono:'images/especial/mega/gengar-icono.png', frente:'images/especial/mega/gengar-frente.gif', espalda:'images/especial/mega/gengar-espalda.gif'},
+  {id:10039, base:115, escala:0.93, escalaE:0.84, name:'Mega Kangaskhan', type:'normal', rarity:'Legendario', region:'kanto', especial:true, bst:590,
+   img:'images/especial/mega/kangaskhan-arte.png', icono:'images/especial/mega/kangaskhan-icono.png', frente:'images/especial/mega/kangaskhan-frente.gif', espalda:'images/especial/mega/kangaskhan-espalda.gif'},
+  {id:10280, base:121, escala:1.07, escalaE:1.08, name:'Mega Starmie', type:'water', type2:'psychic', rarity:'Legendario', region:'kanto', especial:true, bst:620,
+   img:'images/especial/mega/starmie-arte.png', icono:'images/especial/mega/starmie-icono.png', frente:'images/especial/mega/starmie-frente.gif', espalda:'images/especial/mega/starmie-espalda.gif'},
+  {id:10040, base:127, escala:0.74, escalaE:0.79, name:'Mega Pinsir', type:'bug', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:600,
+   img:'images/especial/mega/pinsir-arte.png', icono:'images/especial/mega/pinsir-icono.png', frente:'images/especial/mega/pinsir-frente.gif', espalda:'images/especial/mega/pinsir-espalda.gif'},
+  {id:10041, base:130, escala:0.81, escalaE:0.81, name:'Mega Gyarados', type:'water', type2:'dark', rarity:'Legendario', region:'kanto', especial:true, bst:640,
+   img:'images/especial/mega/gyarados-arte.png', icono:'images/especial/mega/gyarados-icono.png', frente:'images/especial/mega/gyarados-frente.gif', espalda:'images/especial/mega/gyarados-espalda.gif'},
+  {id:10042, base:142, escala:0.77, escalaE:0.73, name:'Mega Aerodactyl', type:'rock', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:615,
+   img:'images/especial/mega/aerodactyl-arte.png', icono:'images/especial/mega/aerodactyl-icono.png', frente:'images/especial/mega/aerodactyl-frente.gif', espalda:'images/especial/mega/aerodactyl-espalda.gif'},
+  {id:10281, base:149, escala:0.74, escalaE:0.6, name:'Mega Dragonite', type:'dragon', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:700,
+   img:'images/especial/mega/dragonite-arte.png', icono:'images/especial/mega/dragonite-icono.png', frente:'images/especial/mega/dragonite-frente.gif', espalda:'images/especial/mega/dragonite-espalda.gif'},
+  {id:10043, base:150, escala:1.09, escalaE:1.19, name:'Mega Mewtwo X', type:'psychic', type2:'fighting', rarity:'Legendario', region:'kanto', especial:true, bst:780,
+   img:'images/especial/mega/mewtwo-x-arte.png', icono:'images/especial/mega/mewtwo-x-icono.png', frente:'images/especial/mega/mewtwo-x-frente.gif', espalda:'images/especial/mega/mewtwo-x-espalda.gif'},
+  {id:10044, base:150, escala:1.31, escalaE:1.11, name:'Mega Mewtwo Y', type:'psychic', rarity:'Legendario', region:'kanto', especial:true, bst:780,
+   img:'images/especial/mega/mewtwo-y-arte.png', icono:'images/especial/mega/mewtwo-y-icono.png', frente:'images/especial/mega/mewtwo-y-frente.gif', espalda:'images/especial/mega/mewtwo-y-espalda.gif'},
+  {id:10282, base:154, escala:0.94, escalaE:0.93, name:'Mega Meganium', type:'grass', type2:'fairy', rarity:'Legendario', region:'kanto', especial:true, bst:625,
+   img:'images/especial/mega/meganium-arte.png', icono:'images/especial/mega/meganium-icono.png', frente:'images/especial/mega/meganium-frente.gif', espalda:'images/especial/mega/meganium-espalda.gif'},
+  {id:10283, base:160, escala:0.78, escalaE:0.8, name:'Mega Feraligatr', type:'water', type2:'dragon', rarity:'Legendario', region:'kanto', especial:true, bst:630,
+   img:'images/especial/mega/feraligatr-arte.png', icono:'images/especial/mega/feraligatr-icono.png', frente:'images/especial/mega/feraligatr-frente.gif', espalda:'images/especial/mega/feraligatr-espalda.gif'},
+  {id:10045, base:181, escala:0.75, escalaE:0.65, name:'Mega Ampharos', type:'electric', type2:'dragon', rarity:'Legendario', region:'kanto', especial:true, bst:610,
+   img:'images/especial/mega/ampharos-arte.png', icono:'images/especial/mega/ampharos-icono.png', frente:'images/especial/mega/ampharos-frente.gif', espalda:'images/especial/mega/ampharos-espalda.gif'},
+  {id:10072, base:208, escala:0.93, escalaE:0.9, name:'Mega Steelix', type:'steel', type2:'ground', rarity:'Legendario', region:'kanto', especial:true, bst:610,
+   img:'images/especial/mega/steelix-arte.png', icono:'images/especial/mega/steelix-icono.png', frente:'images/especial/mega/steelix-frente.gif', espalda:'images/especial/mega/steelix-espalda.gif'},
+  {id:10046, base:212, escala:0.98, escalaE:1.03, name:'Mega Scizor', type:'bug', type2:'steel', rarity:'Legendario', region:'kanto', especial:true, bst:600,
+   img:'images/especial/mega/scizor-arte.png', icono:'images/especial/mega/scizor-icono.png', frente:'images/especial/mega/scizor-frente.gif', espalda:'images/especial/mega/scizor-espalda.gif'},
+  {id:10047, base:214, escala:0.76, escalaE:0.79, name:'Mega Heracross', type:'bug', type2:'fighting', rarity:'Legendario', region:'kanto', especial:true, bst:600,
+   img:'images/especial/mega/heracross-arte.png', icono:'images/especial/mega/heracross-icono.png', frente:'images/especial/mega/heracross-frente.gif', espalda:'images/especial/mega/heracross-espalda.gif'},
+  {id:10284, base:227, escala:0.78, escalaE:0.78, name:'Mega Skarmory', type:'steel', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:565,
+   img:'images/especial/mega/skarmory-arte.png', icono:'images/especial/mega/skarmory-icono.png', frente:'images/especial/mega/skarmory-frente.gif', espalda:'images/especial/mega/skarmory-espalda.gif'},
+  {id:10048, base:229, escala:0.88, escalaE:0.85, name:'Mega Houndoom', type:'dark', type2:'fire', rarity:'Legendario', region:'kanto', especial:true, bst:600,
+   img:'images/especial/mega/houndoom-arte.png', icono:'images/especial/mega/houndoom-icono.png', frente:'images/especial/mega/houndoom-frente.gif', espalda:'images/especial/mega/houndoom-espalda.gif'},
+  {id:10049, base:248, escala:0.83, escalaE:0.79, name:'Mega Tyranitar', type:'rock', type2:'dark', rarity:'Legendario', region:'kanto', especial:true, bst:700,
+   img:'images/especial/mega/tyranitar-arte.png', icono:'images/especial/mega/tyranitar-icono.png', frente:'images/especial/mega/tyranitar-frente.gif', espalda:'images/especial/mega/tyranitar-espalda.gif'},
+  {id:10065, base:254, escala:1.03, escalaE:0.81, name:'Mega Sceptile', type:'grass', type2:'dragon', rarity:'Legendario', region:'kanto', especial:true, bst:630,
+   img:'images/especial/mega/sceptile-arte.png', icono:'images/especial/mega/sceptile-icono.png', frente:'images/especial/mega/sceptile-frente.gif', espalda:'images/especial/mega/sceptile-espalda.gif'},
+  {id:10050, base:257, escala:0.81, escalaE:0.83, name:'Mega Blaziken', type:'fire', type2:'fighting', rarity:'Legendario', region:'kanto', especial:true, bst:630,
+   img:'images/especial/mega/blaziken-arte.png', icono:'images/especial/mega/blaziken-icono.png', frente:'images/especial/mega/blaziken-frente.gif', espalda:'images/especial/mega/blaziken-espalda.gif'},
+  {id:10064, base:260, escala:0.87, escalaE:0.84, name:'Mega Swampert', type:'water', type2:'ground', rarity:'Legendario', region:'kanto', especial:true, bst:635,
+   img:'images/especial/mega/swampert-arte.png', icono:'images/especial/mega/swampert-icono.png', frente:'images/especial/mega/swampert-frente.gif', espalda:'images/especial/mega/swampert-espalda.gif'},
+  {id:10051, base:282, escala:0.94, escalaE:0.78, name:'Mega Gardevoir', type:'psychic', type2:'fairy', rarity:'Legendario', region:'kanto', especial:true, bst:618,
+   img:'images/especial/mega/gardevoir-arte.png', icono:'images/especial/mega/gardevoir-icono.png', frente:'images/especial/mega/gardevoir-frente.gif', espalda:'images/especial/mega/gardevoir-espalda.gif'},
+  {id:10066, base:302, escala:0.84, escalaE:0.86, name:'Mega Sableye', type:'dark', type2:'ghost', rarity:'Legendario', region:'kanto', especial:true, bst:480,
+   img:'images/especial/mega/sableye-arte.png', icono:'images/especial/mega/sableye-icono.png', frente:'images/especial/mega/sableye-frente.gif', espalda:'images/especial/mega/sableye-espalda.gif'},
+  {id:10052, base:303, escala:0.84, escalaE:0.87, name:'Mega Mawile', type:'steel', type2:'fairy', rarity:'Legendario', region:'kanto', especial:true, bst:480,
+   img:'images/especial/mega/mawile-arte.png', icono:'images/especial/mega/mawile-icono.png', frente:'images/especial/mega/mawile-frente.gif', espalda:'images/especial/mega/mawile-espalda.gif'},
+  {id:10053, base:306, escala:0.76, escalaE:0.74, name:'Mega Aggron', type:'steel', rarity:'Legendario', region:'kanto', especial:true, bst:630,
+   img:'images/especial/mega/aggron-arte.png', icono:'images/especial/mega/aggron-icono.png', frente:'images/especial/mega/aggron-frente.gif', espalda:'images/especial/mega/aggron-espalda.gif'},
+  {id:10054, base:308, escala:0.65, escalaE:0.63, name:'Mega Medicham', type:'fighting', type2:'psychic', rarity:'Legendario', region:'kanto', especial:true, bst:510,
+   img:'images/especial/mega/medicham-arte.png', icono:'images/especial/mega/medicham-icono.png', frente:'images/especial/mega/medicham-frente.gif', espalda:'images/especial/mega/medicham-espalda.gif'},
+  {id:10055, base:310, escala:0.85, escalaE:0.86, name:'Mega Manectric', type:'electric', rarity:'Legendario', region:'kanto', especial:true, bst:575,
+   img:'images/especial/mega/manectric-arte.png', icono:'images/especial/mega/manectric-icono.png', frente:'images/especial/mega/manectric-frente.gif', espalda:'images/especial/mega/manectric-espalda.gif'},
+  {id:10070, base:319, escala:1.04, escalaE:0.95, name:'Mega Sharpedo', type:'water', type2:'dark', rarity:'Legendario', region:'kanto', especial:true, bst:560,
+   img:'images/especial/mega/sharpedo-arte.png', icono:'images/especial/mega/sharpedo-icono.png', frente:'images/especial/mega/sharpedo-frente.gif', espalda:'images/especial/mega/sharpedo-espalda.gif'},
+  {id:10087, base:323, escala:0.98, escalaE:0.95, name:'Mega Camerupt', type:'fire', type2:'ground', rarity:'Legendario', region:'kanto', especial:true, bst:560,
+   img:'images/especial/mega/camerupt-arte.png', icono:'images/especial/mega/camerupt-icono.png', frente:'images/especial/mega/camerupt-frente.gif', espalda:'images/especial/mega/camerupt-espalda.gif'},
+  {id:10067, base:334, escala:0.65, escalaE:0.61, name:'Mega Altaria', type:'dragon', type2:'fairy', rarity:'Legendario', region:'kanto', especial:true, bst:590,
+   img:'images/especial/mega/altaria-arte.png', icono:'images/especial/mega/altaria-icono.png', frente:'images/especial/mega/altaria-frente.gif', espalda:'images/especial/mega/altaria-espalda.gif'},
+  {id:10056, base:354, escala:0.81, escalaE:0.85, name:'Mega Banette', type:'ghost', rarity:'Legendario', region:'kanto', especial:true, bst:555,
+   img:'images/especial/mega/banette-arte.png', icono:'images/especial/mega/banette-icono.png', frente:'images/especial/mega/banette-frente.gif', espalda:'images/especial/mega/banette-espalda.gif'},
+  {id:10057, base:359, escala:0.75, escalaE:0.73, name:'Mega Absol', type:'dark', rarity:'Legendario', region:'kanto', especial:true, bst:565,
+   img:'images/especial/mega/absol-arte.png', icono:'images/especial/mega/absol-icono.png', frente:'images/especial/mega/absol-frente.gif', espalda:'images/especial/mega/absol-espalda.gif'},
+  {id:10074, base:362, escala:1.27, escalaE:1.25, name:'Mega Glalie', type:'ice', rarity:'Legendario', region:'kanto', especial:true, bst:580,
+   img:'images/especial/mega/glalie-arte.png', icono:'images/especial/mega/glalie-icono.png', frente:'images/especial/mega/glalie-frente.gif', espalda:'images/especial/mega/glalie-espalda.gif'},
+  {id:10089, base:373, escala:0.79, escalaE:0.76, name:'Mega Salamence', type:'dragon', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:700,
+   img:'images/especial/mega/salamence-arte.png', icono:'images/especial/mega/salamence-icono.png', frente:'images/especial/mega/salamence-frente.gif', espalda:'images/especial/mega/salamence-espalda.gif'},
+  {id:10076, base:376, escala:0.71, escalaE:0.77, name:'Mega Metagross', type:'steel', type2:'psychic', rarity:'Legendario', region:'kanto', especial:true, bst:700,
+   img:'images/especial/mega/metagross-arte.png', icono:'images/especial/mega/metagross-icono.png', frente:'images/especial/mega/metagross-frente.gif', espalda:'images/especial/mega/metagross-espalda.gif'},
+  {id:10062, base:380, escala:0.85, escalaE:0.81, name:'Mega Latias', type:'dragon', type2:'psychic', rarity:'Legendario', region:'kanto', especial:true, bst:700,
+   img:'images/especial/mega/latias-arte.png', icono:'images/especial/mega/latias-icono.png', frente:'images/especial/mega/latias-frente.gif', espalda:'images/especial/mega/latias-espalda.gif'},
+  {id:10063, base:381, escala:0.9, escalaE:0.85, name:'Mega Latios', type:'dragon', type2:'psychic', rarity:'Legendario', region:'kanto', especial:true, bst:700,
+   img:'images/especial/mega/latios-arte.png', icono:'images/especial/mega/latios-icono.png', frente:'images/especial/mega/latios-frente.gif', espalda:'images/especial/mega/latios-espalda.gif'},
+  {id:10079, base:384, escala:0.97, escalaE:0.77, name:'Mega Rayquaza', type:'dragon', type2:'flying', rarity:'Legendario', region:'kanto', especial:true, bst:780,
+   img:'images/especial/mega/rayquaza-arte.png', icono:'images/especial/mega/rayquaza-icono.png', frente:'images/especial/mega/rayquaza-frente.gif', espalda:'images/especial/mega/rayquaza-espalda.gif'},
+  {id:10088, base:428, escala:1.02, escalaE:1.06, name:'Mega Lopunny', type:'normal', type2:'fighting', rarity:'Legendario', region:'kanto', especial:true, bst:580,
+   img:'images/especial/mega/lopunny-arte.png', icono:'images/especial/mega/lopunny-icono.png', frente:'images/especial/mega/lopunny-frente.gif', espalda:'images/especial/mega/lopunny-espalda.gif'},
+  {id:10058, base:445, escala:0.74, escalaE:0.64, name:'Mega Garchomp', type:'dragon', type2:'ground', rarity:'Legendario', region:'kanto', especial:true, bst:700,
+   img:'images/especial/mega/garchomp-arte.png', icono:'images/especial/mega/garchomp-icono.png', frente:'images/especial/mega/garchomp-frente.gif', espalda:'images/especial/mega/garchomp-espalda.gif'},
+  {id:10059, base:448, escala:1.01, escalaE:1.04, name:'Mega Lucario', type:'fighting', type2:'steel', rarity:'Legendario', region:'kanto', especial:true, bst:625,
+   img:'images/especial/mega/lucario-arte.png', icono:'images/especial/mega/lucario-icono.png', frente:'images/especial/mega/lucario-frente.gif', espalda:'images/especial/mega/lucario-espalda.gif'},
+  {id:10060, base:460, escala:0.8, escalaE:0.77, name:'Mega Abomasnow', type:'grass', type2:'ice', rarity:'Legendario', region:'kanto', especial:true, bst:594,
+   img:'images/especial/mega/abomasnow-arte.png', icono:'images/especial/mega/abomasnow-icono.png', frente:'images/especial/mega/abomasnow-frente.gif', espalda:'images/especial/mega/abomasnow-espalda.gif'},
+  {id:10068, base:475, escala:1.01, escalaE:1.05, name:'Mega Gallade', type:'psychic', type2:'fighting', rarity:'Legendario', region:'kanto', especial:true, bst:618,
+   img:'images/especial/mega/gallade-arte.png', icono:'images/especial/mega/gallade-icono.png', frente:'images/especial/mega/gallade-frente.gif', espalda:'images/especial/mega/gallade-espalda.gif'},
+  {id:10285, base:478, escala:0.95, escalaE:0.96, name:'Mega Froslass', type:'ice', type2:'ghost', rarity:'Legendario', region:'kanto', especial:true, bst:580,
+   img:'images/especial/mega/froslass-arte.png', icono:'images/especial/mega/froslass-icono.png', frente:'images/especial/mega/froslass-frente.gif', espalda:'images/especial/mega/froslass-espalda.gif'},
+  {id:10286, base:500, escala:0.7, escalaE:0.74, name:'Mega Emboar', type:'fire', type2:'fighting', rarity:'Legendario', region:'kanto', especial:true, bst:628,
+   img:'images/especial/mega/emboar-arte.png', icono:'images/especial/mega/emboar-icono.png', frente:'images/especial/mega/emboar-frente.gif', espalda:'images/especial/mega/emboar-espalda.gif'},
+  {id:10069, base:531, escala:1.02, escalaE:1.09, name:'Mega Audino', type:'normal', type2:'fairy', rarity:'Legendario', region:'kanto', especial:true, bst:545,
+   img:'images/especial/mega/audino-arte.png', icono:'images/especial/mega/audino-icono.png', frente:'images/especial/mega/audino-frente.gif', espalda:'images/especial/mega/audino-espalda.gif'},
+  {id:10075, base:719, escala:0.68, escalaE:0.63, name:'Mega Diancie', type:'rock', type2:'fairy', rarity:'Legendario', region:'kanto', especial:true, bst:700,
+   img:'images/especial/mega/diancie-arte.png', icono:'images/especial/mega/diancie-icono.png', frente:'images/especial/mega/diancie-frente.gif', espalda:'images/especial/mega/diancie-espalda.gif'}
 ];
 const ESPECIAL_POR_ID = Object.fromEntries(ESPECIALES.map(e => [e.id, e]));
 /* 12/11: el segundo tipo de las especiales no se estaba aplicando (la lista de arriba sólo recorría DATA): Lugia y Ho-Oh Apex son también Volador, Mega Charizard X también Fuego y Hoopa también Psíquico */
 ESPECIALES.forEach(e => { const t = TIPO2_ESPECIAL[e.id]; if(t && t !== e.type) e.type2 = t; });
 let especiales = {};   // id -> {f, c}: las especiales que tiene el jugador
+/* ---------- Piedras de poder (29/11 Zeta): para todos desde el 29/11; las megas siguen sólo en las cuentas de MEGAS_PRUEBA (las reglas que valen son las del servidor) ---------- */
+let piedras = {};   // tipo -> cantidad
+const PIEDRA_PRECIO = 100, PIEDRA_PASOS = [1, 1, 2, 3, 5, 5, 6, 7, 8, 10], MEGAS_PRUEBA = ['zeta centeno'];
+const PIEDRA_PASOS_RAREZA = {epico: [2, 2, 3, 5, 7, 8, 9, 10, 11, 15], legendario: [2, 2, 4, 6, 10, 10, 12, 14, 16, 20], mega: [3, 3, 6, 9, 15, 15, 18, 21, 24, 30]};
+const pasosPiedra = p => /^Mega /.test(p.name) ? PIEDRA_PASOS_RAREZA.mega : p.rarity === 'Legendario' ? PIEDRA_PASOS_RAREZA.legendario : p.rarity === 'Épico' ? PIEDRA_PASOS_RAREZA.epico : PIEDRA_PASOS;
+const piedrasVisibles = () => MODO_SERVIDOR;
+const megasVisibles = () => MODO_SERVIDOR && MEGAS_PRUEBA.includes(claveNombre(jugador));
+function seccionPiedras(p, copias){
+  if(!piedrasVisibles()) return '';
+  const tipos = tiposDe(p), pasos = pasosPiedra(p), listas = copias.filter(e => e && e.f >= 100);
+  const filas = listas.map(e => {
+    const n = Math.max(0, Math.min(PIEDRA_PASOS.length, e.pb || 0));
+    if(n >= PIEDRA_PASOS.length) return `<div class="det-piedra"><span>N.º ${e.c} · <b>+${PIEDRA_PASOS.length * 10}</b> · al máximo 💎</span></div>`;
+    const costo = pasos[n];
+    return `<div class="det-piedra"><span>N.º ${e.c} · +${n * 10} → <b>+${(n + 1) * 10}</b> · pide ${costo}</span>` + tipos.map(t =>
+      `<button class="open-btn sec" data-piedra-usar="${t}" data-id="${p.id}" data-c="${e.c}"${(piedras[t] || 0) < costo ? ' disabled' : ''}>${iconoPiedra(t, 24)}Usar ${costo} de ${TYPE_LABEL[t]}</button>`).join('') + '</div>';
+  }).join('');
+  return `<div class="det-sec"><b>💠 Piedras de poder</b><span>Tenés ${diamantes} 💎 · ${tipos.map(t => `${TYPE_LABEL[t]}: ${piedras[t] || 0}`).join(' · ')}</span></div>
+    ${filas || '<div class="det-piedra"><span>Sólo se pueden usar en una copia con <i class="nv">NV</i> 100.</span></div>'}
+    <div class="det-piedra">${tipos.map(t => `<button class="open-btn sec" data-piedra-comprar="${t}" data-id="${p.id}"${diamantes < PIEDRA_PRECIO ? ' disabled' : ''}>${iconoPiedra(t, 24)}Comprar piedra de ${TYPE_LABEL[t]} · ${PIEDRA_PRECIO} 💎</button>`).join('')}</div>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-piedra-usar],[data-piedra-comprar]');
+  if(!b || b.disabled) return;
+  const id = Number(b.dataset.id), usar = b.dataset.piedraUsar;
+  if(usar && !confirm('¿Usar las piedras en esta copia? No se pueden recuperar.')) return;
+  if(!usar && !confirm('¿Comprar la piedra de ' + TYPE_LABEL[b.dataset.piedraComprar] + ' por ' + PIEDRA_PRECIO + ' diamantes?')) return;
+  b.disabled = true;
+  accionServidor(usar ? 'piedraUsar' : 'piedraComprar', usar ? {id, c: b.dataset.c, tipo: usar} : {tipo: b.dataset.piedraComprar})
+    .then(() => id ? abrirDetalle(id) : renderTienda()).catch(() => id ? abrirDetalle(id) : renderTienda());   // sin id: se compró desde la Tienda
+});
+const iconoPiedra = (t, px) => `<img class="piedra-ico" src="images/piedras/${t}.png" alt="" width="${px}" height="${px}">`;
+/* ---------- Mega evolución (29/11 Zeta, sólo cuentas de prueba; las reglas que valen son las del servidor) ---------- */
+let megapiedras = {};   // id de la mega -> cantidad
+const MEGA_PRECIO = 800, MEGA_HORAS = 48;
+const listaMegas = () => ESPECIALES.filter(e => /^Mega /.test(e.name) && e.base);
+const megaTiempo = hasta => { const m = Math.max(0, Math.ceil((hasta - Date.now()) / 60000)); return Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+const baseLista = id => state[id] && state[id].got ? ejemplares(id).filter(e => e.f >= 100) : [];
+function filaMega(m, boton){
+  const b = DATA.find(d => d.id === m.base), activa = especiales[m.id] && especiales[m.id].temp;
+  let estado, btn = '';
+  if(activa && boton !== 'comprar') estado = '<b>Activa</b> · quedan ' + megaTiempo(especiales[m.id].temp);
+  else estado = `Tenés ${megapiedras[m.id] || 0} · pide ${b.name} <i class="nv">NV</i> 100`;
+  if(boton === 'comprar') btn = `<button type="button" class="open-btn" data-mega-comprar="${m.id}"${diamantes < MEGA_PRECIO ? ' disabled' : ''}>${MEGA_PRECIO} 💎</button>`;
+  else if(!activa && (megapiedras[m.id] || 0) > 0){
+    const c = baseLista(m.base).sort((x, y) => (y.pb || 0) - (x.pb || 0))[0];
+    const motivo = !c ? 'Falta NV 100' : especiales[m.id] ? 'Ya la tenés' : '';
+    btn = `<button type="button" class="open-btn" data-mega-usar="${m.id}" data-c="${c ? c.c : ''}"${motivo ? ' disabled' : ''}>${motivo || 'Mega evolucionar'}</button>`;
+  }
+  return `<div class="mega-fila"><span class="mega-gema"><img src="${m.icono || m.img}" alt="" loading="lazy"></span><span class="mega-txt"><b>${boton === 'comprar' ? 'Piedra de ' : ''}${m.name}</b><small>${estado}</small></span>${btn}</div>`;
+}
+function seccionMega(id){
+  if(!megasVisibles()) return '';
+  const ms = listaMegas().filter(m => m.base === id);
+  if(!ms.length) return '';
+  return `<div class="det-sec"><b>🔮 Mega evolución</b><span>Dura ${MEGA_HORAS} horas y gasta la megapiedra. Se consigue en la Tienda.</span></div>` + ms.map(m => filaMega(m)).join('');
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-mega-usar],[data-mega-comprar]');
+  if(!b || b.disabled) return;
+  const usar = b.dataset.megaUsar, id = Number(usar || b.dataset.megaComprar), m = ESPECIAL_POR_ID[id];
+  if(!confirm(usar ? `¿Mega evolucionar a ${m.name}? Se gasta la megapiedra y dura ${MEGA_HORAS} horas.` : `¿Comprar la piedra de ${m.name} por ${MEGA_PRECIO} diamantes?`)) return;
+  b.disabled = true;
+  const volver = () => {
+    if(!document.getElementById('advMochilaPanel').hidden) abrirMochila();
+    else if(document.getElementById('detalleOverlay').classList.contains('show')) abrirDetalle(m.base);
+    else renderTienda();
+  };
+  accionServidor(usar ? 'megaEvolucionar' : 'megaComprar', usar ? {id, c: b.dataset.c} : {id}).then(volver).catch(volver);
+});
+/* ---------- Mochila (29/11 Zeta): guarda los objetos del jugador. Cada objeto nuevo (piedras de mega evolución, etc.) es una sección más de MOCHILA ---------- */
+const MOCHILA = [
+  {titulo: '🎣 Cañas de pescar', ver: () => pescaVisible(), html: () => pescaMochilaHTML()},
+  {titulo: '💠 Piedras de poder', html: () => {
+    const total = Object.values(piedras).reduce((a, b) => a + b, 0);
+    return `<p class="mochila-nota">Tenés <b>${total}</b>. Se usan desde la ficha de un Pokémon del mismo tipo con NV 100.</p><div class="mochila-grid">` +
+      Object.keys(TYPE_LABEL).map(t => `<div class="mochila-item${piedras[t] > 0 ? '' : ' vacio'}">${iconoPiedra(t, 52)}<small>${TYPE_LABEL[t]}</small><b>×${piedras[t] || 0}</b></div>`).join('') + '</div>';
+  }},
+  {titulo: '🔮 Megapiedras', ver: () => megasVisibles(), html: () => {
+    const mias = listaMegas().filter(m => (megapiedras[m.id] || 0) > 0 || (especiales[m.id] && especiales[m.id].temp));
+    return mias.length ? mias.map(m => filaMega(m)).join('') : '<p class="mochila-nota">Todavía no tenés ninguna. Se compran en la Tienda.</p>';
+  }}
+];
+function abrirMochila(){
+  teclasApretadas.clear(); advEje = {x: 0, y: 0};
+  document.getElementById('advMochilaCuerpo').innerHTML = MOCHILA.filter(s => !s.ver || s.ver()).map(s => `<h4>${s.titulo}</h4>${s.html()}`).join('');
+  document.getElementById('advMochilaPanel').hidden = false;
+}
+document.getElementById('advMochilaBtn') && (document.getElementById('advMochilaBtn').onclick = abrirMochila);
+document.getElementById('advMochilaCerrar') && (document.getElementById('advMochilaCerrar').onclick = () => { document.getElementById('advMochilaPanel').hidden = true; });
+setInterval(() => { const b = document.getElementById('advMochilaBtn'); if(b) try{ b.hidden = !piedrasVisibles(); }catch(e){} }, 1500);
 function especialesMios(){ return ESPECIALES.filter(e => especiales[e.id]); }
 function renderEspeciales(){
   const box = document.getElementById('especialesBox');
@@ -679,11 +883,11 @@ function ejemplares(id){
   if(!Array.isArray(s.ej)) s.ej = [];
   s.ej = s.ej.filter(e => e && e.f >= 1 && e.f <= 100);
   while(s.ej.length < n) s.ej.push(nuevoEjemplar(undefined, id));
-  if(s.ej.length > n){ s.ej.sort((a, b) => (b.f + (b.s ? 1000 : 0)) - (a.f + (a.s ? 1000 : 0))); s.ej.length = n; }   // las shiny son las últimas en irse
+  if(s.ej.length > n){ const peso = e => e.f + (e.s ? 1000 : 0) + (e.pb ? 10000 : 0); s.ej.sort((a, b) => peso(b) - peso(a)); s.ej.length = n; }   // las shiny son las últimas en irse
   return s.ej;
 }
 function mejorEjemplar(id){
-  if(ESPECIAL_POR_ID[id]) return especiales[id] ? {f:especiales[id].f, c:especiales[id].c, sd:especiales[id].sd, rr:especiales[id].rr} : null;
+  if(ESPECIAL_POR_ID[id]) return especiales[id] ? {f:especiales[id].f, c:especiales[id].c, sd:especiales[id].sd, rr:especiales[id].rr, pb:especiales[id].pb, salvaje:especiales[id].salvaje, temp:especiales[id].temp} : null;
   return ejemplarQueJuega(ejemplares(id));
 }
 /* Entre las copias juega la ⭐ favorita (elegida en la Pokédex); si no hay, la más fuerte. */
@@ -954,16 +1158,27 @@ function renderGrid(){
   });
 }
 
-/* ====================== CARTEL DE NOVEDADES ======================
-   Sale NOVEDADES_VECES veces por dispositivo (una cada vez que entra), después de los carteles de nombre,
-   personaje y PIN. Se cuenta cuando el jugador lo cierra. Pasada NOVEDADES_HASTA no sale más. Para una novedad nueva se cambia NOVEDADES_ID. */
-const NOVEDADES_ID = '20261125a', NOVEDADES_HASTA = '2026-12-31', NOVEDADES_VECES = 10;   // 25/11 Zeta: el cartel de Invitá y ganá sale 10 veces por jugador
-function novedadesVistas(){ try{ return localStorage.getItem('album-novedades-id') === NOVEDADES_ID ? (Number(localStorage.getItem('album-novedades-veces')) || 0) : 0; }catch(e){ return 0; } }
+/* ====================== CARTELES DE NOVEDADES ======================
+   Salen en orden (29/11 Zeta: primero el nuevo, después el de invitar), cada uno sus propias `veces` por dispositivo, después de los
+   carteles de nombre, personaje y PIN. Se cuenta cuando el jugador lo cierra. Pasada NOVEDADES_HASTA no salen más.
+   Para una novedad nueva se agrega arriba de la lista (con su overlay y su id). */
+const NOVEDADES_HASTA = '2026-12-31';
+const NOVEDADES = [
+  {id: '20261129p', veces: 3, overlay: 'novPiedrasOverlay', boton: 'novPiedrasCierraBtn', clave: 'album-novedades-piedras'},
+  {id: '20261125a', veces: 10, overlay: 'novedadesOverlay', boton: 'novedadesCierraBtn', clave: 'album-novedades'}   // Invitá y ganá
+];
+function novedadesVistas(n){ try{ return localStorage.getItem(n.clave + '-id') === n.id ? (Number(localStorage.getItem(n.clave + '-veces')) || 0) : 0; }catch(e){ return 0; } }
+function abrirNovedad(n){
+  const o = document.getElementById(n.overlay);
+  o.querySelector('.reveal-panel').scrollTop = 0;
+  o.classList.add('show');
+}
+const novedadesPendientes = () => NOVEDADES.filter(n => novedadesVistas(n) < n.veces);
 function mostrarNovedades(intentos){
   try{
-    if(novedadesVistas() >= NOVEDADES_VECES) return;
+    if(!novedadesPendientes().length) return;
     if(new Date().toISOString().slice(0, 10) > NOVEDADES_HASTA) return;
-    /* las pruebas automáticas no lo ven (taparía los botones), salvo que lo pidan */
+    /* las pruebas automáticas no los ven (taparían los botones), salvo que lo pidan */
     if(navigator.webdriver && !localStorage.getItem('album-novedades-test')) return;
   }catch(e){ return; }
   /* si hay otro cartel abierto (nombre, personaje, PIN, bienvenida...) espera a que se cierre */
@@ -971,13 +1186,16 @@ function mostrarNovedades(intentos){
     if((intentos || 0) < 40) setTimeout(() => mostrarNovedades((intentos || 0) + 1), 1500);
     return;
   }
-  document.getElementById('novedadesOverlay').querySelector('.reveal-panel').scrollTop = 0;
-  document.getElementById('novedadesOverlay').classList.add('show');
+  abrirNovedad(novedadesPendientes()[0]);
 }
-document.getElementById('novedadesCierraBtn').onclick = () => {
-  try{ const n = novedadesVistas() + 1; localStorage.setItem('album-novedades-id', NOVEDADES_ID); localStorage.setItem('album-novedades-veces', String(n)); }catch(e){}
-  document.getElementById('novedadesOverlay').classList.remove('show');
-};
+NOVEDADES.forEach((n, i) => {
+  document.getElementById(n.boton).onclick = () => {
+    try{ const v = novedadesVistas(n) + 1; localStorage.setItem(n.clave + '-id', n.id); localStorage.setItem(n.clave + '-veces', String(v)); }catch(e){}
+    document.getElementById(n.overlay).classList.remove('show');
+    const sigue = NOVEDADES.slice(i + 1).find(m => novedadesVistas(m) < m.veces);   // el siguiente cartel sale enseguida
+    if(sigue) abrirNovedad(sigue);
+  };
+});
 
 /* ====================== FICHA DE UNA FIGURITA ====================== */
 /* "Entrenar" una copia: subir la fuerza o cambiar sus ataques al azar (cuestan monedas, a propósito difícil). Los botones llaman al servidor. */
@@ -990,7 +1208,7 @@ function seccionEntrenar(p, copias){
     const movs = M.movsEjemplar(p, e), tope = e.f >= 100;
     return `<div class="ent-ej" data-id="${p.id}" data-c="${e.c}">
       <div class="ent-cab"><b>${e.s ? '✨ ' : ''}<i class="nv">NV</i> ${e.f}</b><small>N.º ${e.c}</small>
-        <button class="open-btn sec ent-fz" ${tope || coins < precioSubirFuerza(e.f) ? 'disabled' : ''}>${tope ? 'Nivel máximo' : 'Subir nivel · 🪙 ' + precioSubirFuerza(e.f)}</button></div>
+        <button class="open-btn sec ent-fz" ${tope || coins < precioSubirFuerza(e.f) * (e.salvaje ? 3 : 1) ? 'disabled' : ''}>${tope ? 'Nivel máximo' : 'Subir nivel · 🪙 ' + precioSubirFuerza(e.f) * (e.salvaje ? 3 : 1)}</button></div>
       ${mejorasHTML(p, e, copias)}
       <div class="ent-movs">${['corto', 'medio', 'largo'].map((alc, k) => { const m = movs[alc]; return `<div class="ent-mov"><span><small>${nomAlc[k]}</small> ${m ? m.n : '—'} <i style="color:${TYPE_COLORS[m ? m.tipo : 'normal']}">●</i></span>
         <button class="open-btn sec ent-at" data-k="${k}" ${ops[k] < 2 || coins < pAt ? 'disabled' : ''}>Cambiar · 🪙 ${pAt}</button></div>`; }).join('')}
@@ -1074,8 +1292,10 @@ function abrirDetalleEspecial(id){
   document.getElementById('detalleTit').textContent = p.name;
   document.getElementById('detalleBody').innerHTML = `
     <div class="det-arte"><img src="${p.img}" alt="${p.name}"></div>
+    ${e.temp ? `<div class="det-sec"><b>🔮 Mega evolución activa</b><span>Quedan ${megaTiempo(e.temp)}. Después vuelve a su forma normal.</span></div>` : ''}
     <div class="det-datos">${tiposDe(p).map(t => `<span class="det-pill" style="background:${TYPE_COLORS[t]};color:${textoSobre(TYPE_COLORS[t])}">${TYPE_LABEL[t]}</span>`).join(' ')}<span class="det-pill">⭐ Especial</span></div>
-    ${MODO_SERVIDOR ? seccionEntrenar(p, [e]) : '<div class="det-sec"><b>Entrenar</b><span>Entrá con tu cuenta para entrenarla</span></div>'}`;
+    ${MODO_SERVIDOR ? seccionEntrenar(p, [e]) : '<div class="det-sec"><b>Entrenar</b><span>Entrá con tu cuenta para entrenarla</span></div>'}
+    <div class="det-sec"><b>Ficha</b></div>${fichaHTML(p, e, true)}${seccionPiedras(p, [e])}`;
   const ov = document.getElementById('detalleOverlay');
   ov.querySelector('.reveal-panel').scrollTop = 0;
   ov.classList.add('show');
@@ -1099,17 +1319,19 @@ function abrirDetalle(id){
     <div class="det-arte ${vario ? 'vario' : ''}"><img src="${vario ? imgVario(p) : p.img}" alt="${p.name}"${vario ? ' onerror="respaldoShiny(this)"' : ''}></div>
     <div class="det-datos">
       ${tiposDe(p).map(t => `<span class="det-pill" style="background:${TYPE_COLORS[t]};color:${textoSobre(TYPE_COLORS[t])}">${TYPE_LABEL[t]}</span>`).join(' ')}
-      <span class="det-pill">${REGION_LABEL[p.region]}</span>${SOLO_INCURSION.has(p.id) ? '<span class="det-pill" style="background:#B3212C;color:#fff" title="Sólo se consigue venciéndolo en la incursión de su guarida">⚔️ Sólo en incursión</span>' : ''}
+      <span class="det-pill">${REGION_LABEL[p.region]}</span>${SOLO_INCURSION.has(p.id) ? '<span class="det-pill" style="background:#B3212C;color:#fff" title="Sólo se consigue venciéndolo en la incursión de su guarida">⚔️ Sólo en incursión</span>' : ''}${[658, 350, 230, 321, 490, 130, 131, 656, 657, 349, 116, 117, 320, 129].includes(p.id) ? '<span class="det-pill" style="background:#1B6FC4;color:#fff" title="Sólo se consigue pescando en la Bahía de Pesca">🎣 Sólo en la Bahía</span>' : ''}
       <span class="det-pill">${p.rarity}</span>
       ${vario ? '<span class="det-pill det-shiny">✨ Shiny</span>' : ''}
     </div>
-    ${poderHTML(p)}
+    ${poderHTML(p, mejor || copias[0])}
+    ${seccionMega(id)}
     <div class="det-sec"><b>Ficha${copias.length > 1 ? ' (tu mejor copia)' : ''}</b></div>
     ${fichaHTML(p, mejor || copias[0], true)}
     <div class="det-sec"><b>Tus copias</b><span>Tenés ${copias.length}${dup > 0 ? ' (' + dup + ' repetida' + (dup === 1 ? '' : 's') + ')' : ' · sin repetidas'}</span></div>
     <div class="ej-lista det-copias" role="list" aria-label="Copias de ${p.name}">${copias.map(e =>
       `<div class="ej-chip ${claseFuerza(e.f)}" role="listitem" title="${nivelFuerza(e.f)}"><b>${e.s ? '✨ ' : ''}<i class="nv">NV</i> ${e.f}</b>${(s => s ? `<small>❤️ ${s.vida} · 💥 ${s.crit}%</small>` : '')(fichaDe(p, e))}<small>N.º ${e.c}${e.s ? ' · shiny' : ''}${e === mejor ? ' · ⭐ Arena' : ''}</small>${MODO_SERVIDOR && copias.length > 1 ? `<button class="open-btn sec ej-fav" data-id="${p.id}" data-c="${e.c}">${e.fav ? '⭐ Favorita (quitar)' : '☆ Usar ésta'}</button>` : ''}</div>`).join('')}</div>
     ${MODO_SERVIDOR ? seccionEntrenar(p, copias) : ''}
+    ${seccionPiedras(p, copias)}
     <div class="det-sec"><b>Evolución</b></div>
     <div class="det-evo">
       ${viene.length ? `<div>Viene de: ${viene.map(nombreDe).join(', ')}</div>` : ''}
@@ -1252,11 +1474,12 @@ function playSpecialSequence(specials, index, onDone){
 /* 26/11 Zeta: PODER BASE = lo fuerte que es la especie (suma de sus características). No cambia nunca; entre dos Pokémon del mismo nivel, el de más poder aguanta más y pega más. */
 const poderBase = p => p.bst || BST[p.id - 1] || 300;
 const clasePoder = n => n >= 600 ? ['Tremendo', 'p5'] : n >= 520 ? ['Muy alto', 'p4'] : n >= 440 ? ['Alto', 'p3'] : n >= 340 ? ['Medio', 'p2'] : ['Bajo', 'p1'];
-function poderHTML(p){
-  const n = poderBase(p), [txt, cl] = clasePoder(n), max = 720;   // tope de las comunes: Arceus (las especiales tienen 780 y llenan la barra)
-  return `<div class="poder-caja ${cl}"><div class="poder-tit"><span>💪 Poder base</span><b>${n}</b><em>${txt}</em></div>
+function poderHTML(p, ej){
+  const base = poderBase(p), extra = Math.max(0, Math.min(PIEDRA_PASOS.length, (ej && ej.pb) || 0)) * 10;   // 29/11 Zeta: las piedras de la copia se suman acá arriba
+  const n = base + extra, [txt, cl] = clasePoder(n), max = 720;   // tope de las comunes: Arceus (las especiales tienen 780 y llenan la barra)
+  return `<div class="poder-caja ${cl}"><div class="poder-tit"><span>💪 Poder base</span><b>${n}</b>${extra ? `<span style="font-size:13px">${base} +${extra} 💠</span>` : ''}<em>${txt}</em></div>
     <div class="poder-barra" role="img" aria-label="Poder base ${n}, tope ${max}"><i style="width:${Math.min(100, Math.round(n / max * 100))}%"></i></div>
-    <small><b>Poder base:</b> lo fuerte que es este Pokémon; no cambia nunca (el tope es 720, Arceus; las especiales tienen 780). <b><i class="nv">NV</i> (nivel):</b> lo entrenada que está tu copia (hasta 100). Con el mismo nivel, el de más poder base tiene más vida y pega más fuerte.</small></div>`;
+    <small><b>Poder base:</b> lo fuerte que es este Pokémon; ${piedrasVisibles() ? 'sólo sube con Piedras de poder' : 'no cambia nunca'} (el tope de base es 720, Arceus; las especiales tienen 780). <b><i class="nv">NV</i> (nivel):</b> lo entrenada que está tu copia (hasta 100). Con el mismo nivel, el de más poder base tiene más vida y pega más fuerte.</small></div>`;
 }
 /* 18/11 Zeta: ficha completa (fuerza, vida, golpe, crítico, velocidad, ataques) para la Pokédex y el cuadro al atrapar */
 function fichaDe(p, ej){
@@ -1920,6 +2143,10 @@ const ADV_TILE = {
   'B': {walk:true,  label:'Puente de madera',  pinta:'puente'},
   '"': {walk:true,  label:'Hierba alta',       pinta:'hierba', encuentro:'hierba'},
   '~': {walk:false, label:'Agua',              pinta:'agua'},
+  /* Bahía de Pesca (02/12): playa, muelle en T y botes amarrados (el bote se pisa sólo desde el muelle, ver enBote en servidor.js) */
+  '-': {walk:true,  label:'Playa',             pinta:'playa'},
+  '=': {walk:true,  label:'Muelle',            pinta:'muelle'},
+  '&': {walk:false, label:'Bote amarrado',     pinta:'bote'},
   '#': {walk:false, label:'Árbol',             pinta:'arbol'},
   '^': {walk:false, label:'Montaña',           pinta:'montana'},
   'V': {walk:false, label:'Volcán',            pinta:'volcan'},
@@ -2231,63 +2458,63 @@ const ADV_MAPS = {
       "#^^^,,,,,,,,#,#,,,#,,,,#,,,,,#,,,,,,,,,a~~~~~~~~~~a~~~~~~~a##,#,,#,#,,#,,#,,\",#,##,#\"\",,,,,,,,99,H,H|9,,a~~~~~~~a,\"\",$\",\"#\"####,#,,,,.###,#\",,\",##\"\"\"\"#,\"###,,,^^#",
       "#^^^,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aaaaaaaaaaaa~~~~~~~a\"#,,,,\"\"\"#,,\"\"\",,\"#.+vvvvvvvvvvvvvvvvvvvv+9,,a~~~~~~~a,#,#\",\",,#,\"##,#,#,#.##,##\"#,,\"#,,\"\"\"\"\"#\"\",##,^^#",
       "#^^^,,,,,,,,,,,,,$,,,,,,,,,,,,,,,,,,,,,,,,,,,,$,,,a~~~~~~~a,,,,,,,,,,,,,,,,,,,.|.,i,,,,,,,,,,l99,,,,99,,a~~~~~~~a,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,^^#",
-      "##############################################################################.|.#################################################################################",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,,,,,,,,,,,,,,,,,,,,,l.|.,,,,,,,,,,,,,,,,,,,,,,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,,,,,,,,,,,,,,,,,.|.i,,,,,,,,,,,,,,,,,,i,,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^###,,,,,,,,,,,,,,,,,,,,,.|.,,,*,,,,,,,,,,**,%%%%%%,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,#,,,,,,,,,,H,,H,,n,,,.|.,n,H,,H,,H,,,,,,%aaaaa%,#,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,#,,,,,,,,,,,,,,,,,,pq.|.,,,,*,,*,,,,,*,,%%~~~%%%,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,#,,*,,,,,,,b,,,,,,,Pr.|.,,,,,,,,,,b,,,,,%%~~~%%%,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#,,,,,,,,,,,,,,,,,*,...|.l,,,,,,,,,,,,,,,%aaaaa%%#,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,,,,*,,,L,,,H,,H,,n,,,.|.,n,H,,H,,H,,,,,,,%%%%%%,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#,,,,,,,..,\"\"\"\"\",,,i,,.|.,,,,,,,,,,,,\",,,,,,%,,,,#,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,##,,\"\",,..,\"\"\"\"\"\",,,,,.|.,,,,,,,,,\"\"\"\",,,,,#,,,,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,##,,\"\"\"\"..\"\"\"\"\"\"\"\",,,,.|.,,,,,,,\"\"#\"\"\",,L,,#\",,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#\"\"\"\"\"\"..\"\"\"\"\"\"\"\"\",,,.|.,,,,,,\"\"\"#\"##,,..,\"\"\",,,#,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,##,\"\"\"\"\"..\"\"H\"\"\"H\",n,c.|Yln,H,\"\"H\"\"\"#\",,..,\"##,##,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,\"\"\"\"\"..\"\"\"\"\"\"\"\",,,,..i,,,,,\"\"\"\"\"#\"\"\"\"..#\"\"#\"\",,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,,,\"\"\"$\"..\"\"\"\"\"\"\"\",,,,...,,,,*\"\"\"\"\"\"#\"##..\"#\"\"\"#,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#,,,\"\"\"\"..\"\"\"\"\"\"\"l,*,,...,,,,\"\"\"\"\"\"\"###\"..\"\"\"\"\",##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#,,,,,\"\"...................................\"\"\"\",####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,#,,,,,,...................................\"\"$,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,##,,,*b,...................................#\",,,####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,,,,*,,,l,,,,,,,,,,,,,...,,l,,,b,l\"\"\"\"\"\"\"\"\",,,,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#aaaaaaaaaaaaaaaaaaaaaaaBBBiaaaaaaaaaaaaaaaaaaaaaaaaa#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#~~~~~~~~~~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~~~~~~~~~~~~#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#~~~~~~~~~~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~~~~~~~~~~~~#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#~~~~~~~~~~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~~~~~~~~~~~~#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#~~~~~~~~~~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~~~~~~~~~~~~#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#aaaaaaaaaaaaaaaaaaaaaaaBBBaaaaaaaaaaaaaaaaaaaaaaaaaa#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#,\"\"\"\"\"\"\"\"\"\",,,,,,,,,l...,,,,,,,,,,,,,,,\"\"\"\"\"\"\"\"####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#^#^#^#^#^#^#\"\"\"\",,,,,...,,,,,,,,,,\"\"\"\",\"\"\"\"\"\"\"\"\"###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#############\"\"\"\",,,,,...,,,,,mmmmm\"\"\"\"\"\"\"\"\"\"\"\"\"####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,###8888888###\"\"\"\"\"\"\",,...,,,,mmmmmmm\"\"\"\"\"\"\"\"\",,,,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##^#^8888888^#^\"\"\"\"\"\"\",,...,,,,mmmmmmm\"\"\"\"\"\"\"\"\",*,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#####8888888###\"\"\"\"\"\"\",,...*,,,,mmmmmm\"\"\"\"\"\"\"\"\"\"\",,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#####8888888###\"\"mmmm\",b...l,,,,mmmmm\"\"\"\"\"\"\"\"\"\"\"\"\",###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#^#8888888#^#mmmmmmm,,...,,,,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#####^^^7^^^###mmmmmmmm,...,,,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#$#####^.^#####mmmmmmmm,...,,,,,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",,#,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##^#^#^^.^^#^#^\"mmmmm,,,...,,,,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"*,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#####^.^#####\"\"\"\",,,,,...,,,,,,,,\"\"\"\"\"\"\"\"\"\"\"\",,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,,,,,,.,,,,,,,,,,,,,,l...\"\",,,,,,,,\"\"\"\"\"\"\"\",,,,,#,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,##*,,,,,,,,,,,,*\"\"\"\"\"\"...\"\"\"\"l,,,,,l,\",\"\"*,*,,,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^###,,b,,,l.................................l,,,,,,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,,,.................................,,,,,,,#$,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,,,.................................,,,,,,,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,,e.eee\"\"\"\"\"\"\"\"\"\"...\"\"\"\"\"\"\"\"\"\"\"\",,,,,,*,,,,#,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,eeeeeee\"\"\"\"\"\"\"\"\"...\"\"\"\"\"\"\"\"\"\",,,,,,,,,,,,,#,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^###,,,,eeeeeeeee\"\"\"\"\"\"\"\"...\"\"\"\"\"\"\"\"\"\"\",,,,,*,,,,,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,#,,,eeeeeeeee\"\"\"\"\"\"\"\"...\"\"\"\"\"\"\"\",,,,,,uuu,,,,,,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,eeeLeeeeeb,\"\"\"\"\"\"...\"\"\"\"\"\",,*,,uuuuuuuu,,,,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,#,,,,eeeeeeeee,,,,,,,l...,\",,,,,,,,,uuuuuuuuu*,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,,eeee,,,,,,,,,,,...*,,,,,,,,,,uuuuuuuuuu,,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,*,,,,,,,,,,,,,,,,,,...,,,,,,,,,,,uuuuuuuuu,,,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^####,,,,,,,,,,,,,,,,,*,,...*,,,,,,c,,,,uuuuuuuu,,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,,,,,,,,,,,,,,,,,,,,,,...,,,,,,,,,,,,,,uLu,,,*,,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,,,,,,,,,,,,,,,,,...,,,,,,,,,,,,,,,,,,,,,,,,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,,,,,,,,,,,,,,,,,,,,,,l,,,,,,,,,,,,,,,,,,,,,*,,,,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
-      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,,,,,,,,*,,,,,,,,,,,,,,,,,,,,*,,,,,,,b,,,,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "############################--################################################.|.#################################################################################",
+      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^--^^^^^^^^^^^^^^^^^^^^^^^^#,,,,,,,,,,,,,,,,,,,,,,l.|.,,,,,,,,,,,,,,,,,,,,,,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^--^^^^^^^^^^^^^^^^^^^^^^^^#,,#,,,,,,,,,,,,,,,,,,,,.|.i,,,,,,,,,,,,,,,,,,i,,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^--^^^^^^^^^^^^^^^^^^^^^^^^###,,,,,,,,,,,,,,,,,,,,,.|.,,,*,,,,,,,,,,**,%%%%%%,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^^^^^^^^^^^^^^^^^^^^^^^^--^^^^^^^^^^^^^^^^^^^^^^^^##,#,,,,,,,,,,H,,H,,n,,,.|.,n,H,,H,,H,,,,,,%aaaaa%,#,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~^^~^^^~~~^~^~~^^^^^^--------~^~^^~~~~^^^~^^~^^^~~##,#,,,,,,,,,,,,,,,,,,pq.|.,,,,*,,*,,,,,*,,%%~~~%%%,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~------i-~~~~~~~~~~~~~~~~~~~~~##,#,,*,,,,,,,b,,,,,,,Pr.|.,,,,,,,,,,b,,,,,%%~~~%%%,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~--------~~~~~~~~~~~~~~~~~~~~~#,#,,,,,,,,,,,,,,,,,*,...|.l,,,,,,,,,,,,,,,%aaaaa%%#,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~--------~~~~~~~~~~~~~~~~~~~~~##,,,,*,,,L,,,H,,H,,n,,,.|.,n,H,,H,,H,,,,,,,%%%%%%,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,#,,,,,,,..,\"\"\"\"\",,,i,,.|.,,,,,,,,,,,,\",,,,,,%,,,,#,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,##,,\"\",,..,\"\"\"\"\"\",,,,,.|.,,,,,,,,,\"\"\"\",,,,,#,,,,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,##,,\"\"\"\"..\"\"\"\"\"\"\"\",,,,.|.,,,,,,,\"\"#\"\"\",,L,,#\",,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,,#\"\"\"\"\"\"..\"\"\"\"\"\"\"\"\",,,.|.,,,,,,\"\"\"#\"##,,..,\"\"\",,,#,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,##,\"\"\"\"\"..\"\"H\"\"\"H\",n,c.|Yln,H,\"\"H\"\"\"#\",,..,\"##,##,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,,#,\"\"\"\"\"..\"\"\"\"\"\"\"\",,,,..i,,,,,\"\"\"\"\"#\"\"\"\"..#\"\"#\"\",,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~---##,,,\"\"\"$\"..\"\"\"\"\"\"\"\",,,,...,,,,*\"\"\"\"\"\"#\"##..\"#\"\"\"#,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~-----#,#,,,\"\"\"\"..\"\"\"\"\"\"\"l,*,,...,,,,\"\"\"\"\"\"\"###\"..\"\"\"\"\",##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~------#,#,,,,,\"\"...................................\"\"\"\",####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~-------##,#,,,,,,...................................\"\"$,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~--------,##,,,*b,...................................#\",,,####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~====================-------,,,,,*,,,l,,,,,,,,,,,,,...,,l,,,b,l\"\"\"\"\"\"\"\"\",,,,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~-------#aaaaaaaaaaaaaaaaaaaaaaaBBBiaaaaaaaaaaaaaaaaaaaaaaaaa#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~-------#~~~~~~~~~~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~~~~~~~~~~~~#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~------#~~~~~~~~~~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~~~~~~~~~~~~#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~-----#~~~~~~~~~~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~~~~~~~~~~~~#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~---#~~~~~~~~~~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~~~~~~~~~~~~#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#aaaaaaaaaaaaaaaaaaaaaaaBBBaaaaaaaaaaaaaaaaaaaaaaaaaa#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,#,\"\"\"\"\"\"\"\"\"\",,,,,,,,,l...,,,,,,,,,,,,,,,\"\"\"\"\"\"\"\"####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,#^#^#^#^#^#^#\"\"\"\",,,,,...,,,,,,,,,,\"\"\"\",\"\"\"\"\"\"\"\"\"###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,#############\"\"\"\",,,,,...,,,,,mmmmm\"\"\"\"\"\"\"\"\"\"\"\"\"####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,###8888888###\"\"\"\"\"\"\",,...,,,,mmmmmmm\"\"\"\"\"\"\"\"\",,,,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~##^#^8888888^#^\"\"\"\"\"\"\",,...,,,,mmmmmmm\"\"\"\"\"\"\"\"\",*,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#####8888888###\"\"\"\"\"\"\",,...*,,,,mmmmmm\"\"\"\"\"\"\"\"\"\"\",,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~&=~~~~~~~~~~~~~~~~~~~~~~~~~#####8888888###\"\"mmmm\",b...l,,,,mmmmm\"\"\"\"\"\"\"\"\"\"\"\"\",###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#,#^#8888888#^#mmmmmmm,,...,,,,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#####^^^7^^^###mmmmmmmm,...,,,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#$#####^.^#####mmmmmmmm,...,,,,,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",,#,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~##^#^#^^.^^#^#^\"mmmmm,,,...,,,,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"*,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~&=~~~~~~~~~~~~~~~~~~~~~----#,#####^.^#####\"\"\"\",,,,,...,,,,,,,,\"\"\"\"\"\"\"\"\"\"\"\",,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~-----#,,,,,,,.,,,,,,,,,,,,,,l...\"\",,,,,,,,\"\"\"\"\"\"\"\",,,,,#,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~------#,##*,,,,,,,,,,,,*\"\"\"\"\"\"...\"\"\"\"l,,,,,l,\",\"\"*,*,,,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~---#---###,,b,,,l.................................l,,,,,,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~--------#,,#,,,,,,.................................,,,,,,,#$,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~===================-------#,,#,,,,,,.................................,,,,,,,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~----y----#,,#,,,,,e.eee\"\"\"\"\"\"\"\"\"\"...\"\"\"\"\"\"\"\"\"\"\"\",,,,,,*,,,,#,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~---------#,,#,,,,eeeeeee\"\"\"\"\"\"\"\"\"...\"\"\"\"\"\"\"\"\"\",,,,,,,,,,,,,#,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~---------###,,,,eeeeeeeee\"\"\"\"\"\"\"\"...\"\"\"\"\"\"\"\"\"\"\",,,,,*,,,,,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~---------##,#,,,eeeeeeeee\"\"\"\"\"\"\"\"...\"\"\"\"\"\"\"\",,,,,,uuu,,,,,,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~&=~~~~~~~~~~~~~~~~---------#,,#,,,eeeLeeeeeb,\"\"\"\"\"\"...\"\"\"\"\"\",,*,,uuuuuuuu,,,,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~------i---,#,,,,eeeeeeeee,,,,,,,l...,\",,,,,,,,,uuuuuuuuu*,,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~---------,,#,,,,,eeee,,,,,,,,,,,...*,,,,,,,,,,uuuuuuuuuu,,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~-#------#,,#,*,,,,,,,,,,,,,,,,,,...,,,,,,,,,,,uuuuuuuuu,,,##,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~-------####,,,,,,,,,,,,,,,,,*,,...*,,,,,,c,,,,uuuuuuuu,,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~&=~~~~~~~~~~~~~~~~~~~---#--#,,,,,,,,,,,,,,,,,,,,,,,...,,,,,,,,,,,,,,uLu,,,*,,#,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~-----#,,#,,,,,,,,,,,,,,,,,,,,...,,,,,,,,,,,,,,,,,,,,,,,,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~~~~----##,,,,,,,,,,,,,,,,,,,,,,l,,,,,,,,,,,,,,,,,,,,,*,,,,,,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+      "#^^^^^^~^^^~~~~^~~^~~^^~~^^~~^^~^~~~^^^~^~^^~~~~~^~^^~#,,#,,,,,,,,,,,*,,,,,,,,,,,,,,,,,,,,*,,,,,,,b,,,,,,,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
       "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,##,#,,##,#,#,,,,##,,,C,,,,#####,#,,####,#,,#####,##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
       "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^###,####,,##,######,#,,,,,,,,#,,,#,#,,#,,##,#,*#,###,#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
       "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##,,#,##,##,,,,,###,,#,,,,,,,,#,,,,,,,,,,,,,##,##,,###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
@@ -2296,6 +2523,7 @@ const ADV_MAPS = {
     /* Las franjas del río y de la cordillera van primero: advZonaDe() se queda
        con la primera zona que coincide. */
     zonas:[
+      {n:'Bahía de Pesca', x0:1, y0:239, x1:53, y1:299},
       {n:'Puente del Río Grande de la Quebrada', x0:47,  y0:121, x1:61,  y1:238},
       {n:'Puente del Río Grande de Humahuaca', x0:100, y0:1,   x1:112, y1:118},
       {n:'Paso de la Puna a la Quebrada', x0:24,  y0:115, x1:30,  y1:124},
@@ -2377,6 +2605,8 @@ const ADV_MAPS = {
       {n:'Alola · Valle de los Pericos', x0:55,  y0:240, x1:106, y1:298}
     ],
     carteles:{
+      '51,288': 'BAHÍA DE PESCA. Comprá una caña en la Tienda 🛒, elegila en la Mochila 🎒 y tirá la línea desde el muelle. Desde el muelle en T podés subirte a un bote: cuanto más lejos de la costa (el fondo y la izquierda del lago), mejores Pokémon. Sólo salen de agua, y GRENINJA, MILOTIC, KINGDRA, WAILORD, MANAPHY, GYARADOS, LAPRAS y sus evoluciones de antes (Magikarp, Feebas, Froakie, Horsea, Wailmer…) se consiguen únicamente acá, y desde acá se pueden evolucionar.',
+      '31,245': 'BAHÍA DE PESCA. Comprá una caña en la Tienda 🛒, elegila en la Mochila 🎒 y tirá la línea desde el muelle. Desde el muelle en T podés subirte a un bote: cuanto más lejos de la costa (el fondo y la izquierda del lago), mejores Pokémon. Sólo salen de agua, y GRENINJA, MILOTIC, KINGDRA, WAILORD, MANAPHY, GYARADOS, LAPRAS y sus evoluciones de antes (Magikarp, Feebas, Froakie, Horsea, Wailmer…) se consiguen únicamente acá, y desde acá se pueden evolucionar.',
       '103,164': 'El puente cruza el Río Grande hacia las YUNGAS. Es el único paso: el río no se cruza a nado.',
       '113,164': 'Bienvenido a las YUNGAS. San Salvador queda al oeste, cruzando el puente.',
       '157,164': 'La cuesta lleva a la QUEBRADA. Es el único paso por la cordillera.',
@@ -2653,12 +2883,12 @@ const MAPA_REPARO = {overworld: repararMapa(ADV_MAPS.overworld, '@'), cueva: rep
    PROB_LEGENDARIA_SUELTA), para que sigan siendo difíciles de encontrar. */
 const ADV_TIPOS = {
   hierba:    ['grass','bug','normal','poison','fairy'],
-  agua:      ['water'],
+  agua:      ['water','ice'],   // 01/12 Zeta: en el agua y cerca del agua, sólo Agua y Hielo
   volcan:    ['fire','rock','ground','dragon'],
   fuego:     ['fire'],
   cueva:     ['rock','ground','steel','dark','ghost','fighting'],
   mina:      ['rock','ground','steel'],   // 13/11: las minas sólo dan minerales (roca, tierra y acero) de la región de la entrada
-  hielo:     ['ice'],
+  hielo:     ['ice','water'],   // 01/12 Zeta: en la nieve, Hielo (70 %) o Agua (30 %): ver pesoDelTerreno
   /* 'flying' se sumó acá (06/09 la nota decía "no hay flying" porque sólo
      estaban Kanto/Johto/Hoenn; con Teselia y Kalos ya hay voladores puros
      -Tornadus, Bombirdier, etc- y no tenían NINGÚN bioma. Zapdos ya probaba
@@ -2716,7 +2946,11 @@ const INCURSIONES = {
   turnos: [9, 14, 19, 23], porTurno: 5,   // 18/11: 9 guaridas (se sumaron Yavi y el Cardonal) y abren 5 por turno
   /* Aperturas ESPECIALES (fuera de los turnos): ventana propia con su propia clave (un intento nuevo por entrenador), abren las guaridas de `regiones` ('todas' = las 7).
      03/11 Zeta: compensación por las peleas que no arrancaban (bug de arena.js), 30 minutos desde 23:32 hora de Jujuy. */
-  extras: [/* 26/11 Zeta: RONDA SHINY hasta las 04:00 de Jujuy, las 9 guaridas, jefe rotativo cada 10 min. `shinyGrupo`: en el 70 % de las incursiones ganadas les toca shiny a
+  extras: [/* 01/12 Zeta: incursiones de hoy hasta las 04:00 de Jujuy del 02/12 (07:00 UTC), las 9 guaridas, jefe rotativo cada 10 min. Va primero. */
+    {desde: 1796178780000, hasta: 1796194800000, clave: 'EXTRA-20261201-NOCHE', regiones: 'todas', shinyGrupo: {prob: .4, porCada: 3}, rotar: {cadaMin: 10, fmin: 90, pool: POOL_JEFES_ROTA}},   // 01/12 (23:55 Zeta: nivel de 80 a 100 al azar y más shiny: 4 de cada 10 incursiones ganadas, 1 de cada 3 ganadores) Zeta: algunos shiny al azar y con bajo porcentaje: en el 20 % de las incursiones ganadas les toca a ALGUNOS (1 de cada 4 de los que ganan)
+    /* 29/11 Zeta: incursión de hoy hasta las 04:00 de Jujuy (07:00 UTC), las 9 guaridas, jefe rotativo cada 10 min. */
+    {desde: 1796005738018, hasta: 1796022000000, clave: 'EXTRA-20261129-NOCHE', regiones: 'todas', rotar: {cadaMin: 10, fmin: 80, pool: POOL_JEFES_ROTA}},
+    /* 26/11 Zeta: RONDA SHINY hasta las 04:00 de Jujuy, las 9 guaridas, jefe rotativo cada 10 min. `shinyGrupo`: en el 70 % de las incursiones ganadas les toca shiny a
        ALGUNOS (1 de cada 3 de los que ganan: de 6, 2), no a todos; el nivel de lo que queda por atrapar sale al azar para cada uno (fmin-100). Va primero. */
     {desde: 1795662515956, hasta: 1795676400000, clave: 'EXTRA-20261126-SHINY', regiones: 'todas', shinyGrupo: {prob: .7, porCada: 3},
      rotar: {cadaMin: 10, fmin: 80, pool: POOL_JEFES_ROTA}},
@@ -3054,6 +3288,21 @@ const EVENTOS = [
       {texto: '1 épica + 800 monedas + 10 Poké Ball',
         monedas: 800, epicas: 1, bolas: {roja: 10}}
     ]
+  },
+  {
+    /* Pachamanga Fest Navideño + LIGA DE JUJUY (12/12/2026, Club Luján, 15 a 20 hs). Modo torneo: la historia de siempre queda guardada y durante el evento se juega una
+       carrera APARTE contra los 10 líderes de `torneo.lista` (en orden, sin requisitos, dificultad media, todos conservan sus Pokémon). Los primeros `cupos` en
+       completarla clasifican a la eliminatoria del escenario (octavos, cuartos, semis y final). El servidor los anota en torneo_clasificados (index.js). */
+    slug: 'navidad-liga-2026-12',
+    nombre: 'PACHAMANGA FEST NAVIDEÑA · LIGA DE JUJUY',
+    inicio: '2026-12-12T15:00:00-03:00',
+    fin:    '2026-12-12T20:00:00-03:00',
+    subtitulo: 'Ganale a los 10 líderes en orden: los primeros 16 pasan a la eliminatoria del escenario',
+    torneo: {
+      lista: ['g1', 'g2', 'g3', 'g4', 'g7', 'g8', 'g11', 'g12', 'g15', 'g17'],
+      cupos: 16,
+      fuerzaBase: 40, fuerzaPaso: 4   // tope de fuerza de los Pokémon del líder n = 40 + 4n (44 … 80): nivel MEDIO
+    }
   }
 ];
 
@@ -3226,7 +3475,8 @@ const ENC_TIROS = 3;
 function chanceCaptura(p, tipoBola){
   if(BOLAS[tipoBola].seguro) return 100;       // la Master no falla nunca
   const base = CAPTURA_BASE[p.rarity] || 40;
-  return Math.max(3, Math.min(95, Math.round(base * BOLAS[tipoBola].mult)));
+  const extra = (typeof encuentro !== 'undefined' && encuentro && encuentro.p === p && encuentro.pesca) || 1;   // lo pescado con caña se atrapa más fácil (igual que el servidor)
+  return Math.max(3, Math.min(95, Math.round(base * BOLAS[tipoBola].mult * extra)));
 }
 
 /* El mundo tiene 6 regiones y CADA UNA saca sus propios Pokémon: de oeste a
@@ -3601,7 +3851,7 @@ function conBoostFaltantes(lista){
    lo que puede salir ahí es Kanto/Johto igual que en cualquier otro lado.
    Todos los fallbacks de abajo parten de basePool, así que la restricción
    nunca se escapa aunque algún bioma puntual quede sin tipos propios. */
-function poolBioma(bioma, region){
+function poolBioma(bioma, region, juntoArbol){
   const ev = eventoVistaActiva();
   const basePool = ev ? ADV_DATA.filter(p => IDS_KANTO_JOHTO.has(p.id)) : ADV_DATA;
   const reg = region || advRegion;
@@ -3613,13 +3863,33 @@ function poolBioma(bioma, region){
   }
   const tipos = ADV_TIPOS[bioma] || [];
   const pool = base.filter(p => p.rarity !== 'Legendario' && tipos.includes(p.type));
-  return conBoostFaltantes(conClimaLocal(pool.length ? pool : base.filter(p => p.rarity !== 'Legendario'), base, bioma));
+  const lugar = pesoDelTerreno(pool.length ? pool : base.filter(p => p.rarity !== 'Legendario'), bioma, juntoArbol);
+  return conBoostFaltantes(conClimaLocal(lugar, base, bioma));
+}
+/* 01/12 (idea de Aníbal; mismo criterio que juego.js): Roca y Tierra pesan el doble en la cueva; Bicho el triple en la hierba pegada a un árbol */
+function pesoDelTerreno(pool, bioma, juntoArbol){
+  if(bioma === 'hielo'){   // hay muchas más especies de Agua que de Hielo: sin esto la nieve quedaba casi toda de Agua
+    const suma = t => pool.reduce((a, p) => a + (p.type === t ? p.weight : 0), 0), h = suma('ice'), w = suma('water');
+    return h && w ? pool.map(p => p.type === 'water' ? Object.assign({}, p, {weight: p.weight * h * 3 / (w * 7)}) : p) : pool;
+  }
+  const boost = bioma === 'cueva' ? {rock: 2, ground: 2} : bioma === 'hierba' && juntoArbol ? {bug: 3} : null;
+  return boost ? pool.map(p => boost[p.type] ? Object.assign({}, p, {weight: p.weight * boost[p.type]}) : p) : pool;
+}
+function juntoAAgua(x, y){   // 01/12 Zeta: a 2 casilleros o menos del agua, sólo Agua y Hielo
+  if(advMapa !== 'overworld') return false;
+  for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++) if(charEn(x + dx, y + dy) === '~') return true;
+  return false;
+}
+function juntoAArbol(x, y){
+  for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++) if(charEn(x + dx, y + dy) === '#') return true;
+  return false;
 }
 /* Con servidor el que sortea es el servidor (mismo criterio: juego.js conClima); acá sirve para el modo sin servidor */
 function conClimaLocal(pool, base, bioma){
-  const tc = tiposDelClimaActual();
+  const bajo = bioma === 'cueva' || bioma === 'mina';   // bajo tierra no hay clima: sólo la noche, y sin meter otros tipos
+  const tc = bajo ? (CLIMA.noche ? ['ghost', 'dark'] : []) : tiposDelClimaActual();
   if(!tc.length) return pool;
-  const extra = ['fuego', 'lucha'].includes(bioma) ? [] : base.filter(p => p.rarity !== 'Legendario' && tc.includes(p.type) && !pool.includes(p));
+  const extra = bajo || ['fuego', 'lucha', 'agua', 'hielo'].includes(bioma) ? [] : base.filter(p => p.rarity !== 'Legendario' && tc.includes(p.type) && !pool.includes(p));
   return pool.concat(extra).map(p => tc.includes(p.type) ? Object.assign({}, p, {weight: p.weight * 2}) : p);
 }
 
@@ -3745,6 +4015,27 @@ const TEMA_CUEVA = {
 };
 function temaCueva(){ return TEMA_CUEVA[advRegion] || TEMA_CUEVA.kanto; }
 
+/* Bote de remos de la Bahía de Pesca (16x16). parte: 'todo' (amarrado), 'atras' (debajo del entrenador) o 'frente' (borde que tapa sus piernas) */
+function dibujarBote(ctx, ox, oy, parte){
+  if(parte !== 'frente'){
+    pinta(ctx, 'rgba(0,30,70,.35)', ox + 1, oy + 12, 14, 3);                      // sombra en el agua
+    pinta(ctx, '#6E4220', ox + 1, oy + 7, 14, 5);                                 // casco
+    pinta(ctx, '#8A5A2B', ox + 2, oy + 6, 12, 2);
+    pinta(ctx, '#B07A3E', ox + 2, oy + 6, 12, 1);                                 // borde superior
+    pinta(ctx, '#4F2E12', ox + 3, oy + 11, 10, 1);                                // quilla
+    pinta(ctx, '#6E4220', ox, oy + 7, 1, 2); pinta(ctx, '#6E4220', ox + 15, oy + 7, 1, 2);   // proa y popa levantadas
+    pinta(ctx, '#EDE6D2', ox + 2, oy + 9, 12, 1);                                 // franja blanca
+    pinta(ctx, '#C0392B', ox + 2, oy + 10, 12, 1);                                // franja roja
+    pinta(ctx, '#3E2812', ox + 4, oy + 8, 1, 1); pinta(ctx, '#3E2812', ox + 11, oy + 8, 1, 1);   // toletes de los remos
+    pinta(ctx, 'rgba(255,255,255,.55)', ox + 1, oy + 12, 14, 1);                  // espuma a ras del agua
+  }
+  if(parte === 'frente'){
+    pinta(ctx, '#8A5A2B', ox + 2, oy + 8, 12, 2);
+    pinta(ctx, '#B07A3E', ox + 2, oy + 8, 12, 1);
+    pinta(ctx, '#6E4220', ox + 1, oy + 10, 14, 2);
+    pinta(ctx, '#EDE6D2', ox + 2, oy + 11, 12, 1);
+  }
+}
 const PINTORES = {
   pasto(ctx, ox, oy, x, y){
     textura3(ctx, ox, oy, x, y, 1, '#469229', '#4E9E33', '#57A93A');
@@ -4186,6 +4477,46 @@ const PINTORES = {
     pinta(ctx, '#5A3A1C', ox, oy + 14, 16, 2);
     pinta(ctx, '#C89B63', ox, oy, 16, 1);
     for(let px = 1; px < 16; px += 5){ pinta(ctx, '#4A2F16', ox + px, oy, 2, 15); pinta(ctx, '#B88A55', ox + px, oy, 1, 15); }    // vigas / postes de baranda
+  },
+  /* Bahía de Pesca: playa de arena clarita, muelle de tablones (con postes del lado del agua) y bote de madera */
+  playa(ctx, ox, oy, x, y){
+    textura3(ctx, ox, oy, x, y, 41, '#E1CE98', '#EEDFB0', '#F7ECCB');
+    for(let i = 0; i < 3; i++){
+      const rx = ox + 1 + Math.floor(ruido(x, y, i + 83) * 13), ry = oy + 1 + Math.floor(ruido(x, y, i + 92) * 13);
+      pinta(ctx, i % 2 ? '#CDB77C' : '#FFFBEB', rx, ry, 2, 1);
+    }
+    if(ruido(x, y, 99) > .93){ pinta(ctx, '#F4B6C2', ox + 6, oy + 9, 3, 2); pinta(ctx, '#FFFFFF', ox + 7, oy + 9, 1, 1); }   // una conchita
+    if(charEn(x, y - 1) === '~'){ pinta(ctx, '#BFE0FF', ox, oy, 16, 1); pinta(ctx, '#C9B987', ox, oy + 1, 16, 1); }              // orilla mojada
+    if(charEn(x, y + 1) === '~'){ pinta(ctx, '#C9B987', ox, oy + 14, 16, 1); pinta(ctx, '#BFE0FF', ox, oy + 15, 16, 1); }
+    if(charEn(x - 1, y) === '~'){ pinta(ctx, '#C9B987', ox, oy, 1, 16); pinta(ctx, '#BFE0FF', ox, oy, 1, 16); }
+    if(charEn(x + 1, y) === '~'){ pinta(ctx, '#C9B987', ox + 15, oy, 1, 16); pinta(ctx, '#BFE0FF', ox + 15, oy, 1, 16); }
+  },
+  muelle(ctx, ox, oy, x, y){
+    const esAgua = (a, b) => { const c = charEn(a, b); return c === '~' || c === '&'; };
+    const norte = esAgua(x, y - 1), sur = esAgua(x, y + 1), oeste = esAgua(x - 1, y), este = esAgua(x + 1, y);
+    PINTORES.agua(ctx, ox, oy, x, y);
+    pinta(ctx, 'rgba(0,25,60,.32)', ox + 1, oy + 2, 16, 15);                         // sombra sobre el agua
+    pinta(ctx, '#A87843', ox, oy, 16, 16);
+    const vertical = norte && sur;                                                   // tramo horizontal: tablones a lo ancho; si no, a lo largo
+    if(vertical || (!oeste && !este && (norte || sur))){
+      for(let i = 0; i < 4; i++){ pinta(ctx, '#7A5230', ox + i * 4 + 3, oy, 1, 16); pinta(ctx, '#BC8A52', ox + i * 4, oy, 1, 16); }
+    } else {
+      for(let i = 0; i < 4; i++){ pinta(ctx, '#7A5230', ox, oy + i * 4 + 3, 16, 1); pinta(ctx, '#BC8A52', ox, oy + i * 4, 16, 1); }
+    }
+    for(let k = 0; k < 3; k++) pinta(ctx, ruido(x, y, 320 + k) > .5 ? '#946A3D' : '#B58049', ox + 1 + Math.floor(ruido(x, y, 330 + k) * 12), oy + 1 + Math.floor(ruido(x, y, 340 + k) * 12), 2, 1);
+    // barandas bajas + postes del lado del agua (el T queda marcado)
+    if(norte){ pinta(ctx, '#5A3A1C', ox, oy, 16, 2); pinta(ctx, '#C89B63', ox, oy, 16, 1); }
+    if(sur){ pinta(ctx, '#5A3A1C', ox, oy + 14, 16, 2); pinta(ctx, '#8A5F35', ox, oy + 13, 16, 1); }
+    if(oeste){ pinta(ctx, '#5A3A1C', ox, oy, 2, 16); pinta(ctx, '#C89B63', ox, oy, 1, 16); }
+    if(este){ pinta(ctx, '#5A3A1C', ox + 14, oy, 2, 16); pinta(ctx, '#8A5F35', ox + 13, oy, 1, 16); }
+    if((x + y) % 3 === 0){
+      if(norte && !oeste) pinta(ctx, '#3E2812', ox + 1, oy - 1, 3, 4);
+      if(sur) pinta(ctx, '#3E2812', ox + 12, oy + 12, 3, 4);
+    }
+  },
+  bote(ctx, ox, oy, x, y){
+    PINTORES.agua(ctx, ox, oy, x, y);
+    dibujarBote(ctx, ox, oy, 'todo');
   },
   torii(ctx, ox, oy, x, y){
     PINTORES.pasto(ctx, ox, oy, x, y);
@@ -5454,6 +5785,10 @@ const MONTURA_HD = {
   'hooh-red': {alto: 60, vistas: {frente: {w: 314, h: 300, piv: [[0.35,0.4],[0.65,0.4]]}, lado: {w: 263, h: 328, piv: [[0.52,0.4]]}, espalda: {w: 297, h: 306, piv: [[0.38,0.4],[0.62,0.4]]}}},
   'hooh-may': {alto: 60, vistas: {frente: {w: 314, h: 300, piv: [[0.35,0.4],[0.65,0.4]]}, lado: {w: 264, h: 328, piv: [[0.52,0.4]]}, espalda: {w: 297, h: 305, piv: [[0.38,0.4],[0.62,0.4]]}}}
 };
+/* 29/11 Zeta: su Charizard de montura es SHINY (mismos dibujos recoloreados: images/monturas/charizardshiny-*). Los demás lo ven así cuando se lo cruzan. */
+const MONTURA_SHINY = {charizard: ['zeta centeno']};
+['red', 'may'].forEach(av => { MONTURA_HD['charizardshiny-' + av] = MONTURA_HD['charizard-' + av]; });
+const claveHD = (clave, av, nombre) => ((MONTURA_SHINY[clave] || []).includes(claveNombre(nombre || '')) ? clave + 'shiny' : clave) + '-' + av;
 const MONTURA_HD_IMG = {};
 function capaHD(clave, vista, capa){
   const k = clave + '-' + vista + '-' + capa;
@@ -5554,7 +5889,7 @@ function cuadroMontura(clave, vista, hd, cuerpo, alas, s){
 function dibujarMontadoOtro(ctx, ox, oy, o, camina){
   const m = MONTURAS[o.mo];
   if(!m) return false;
-  VO = {x: o.x, y: o.y, camina, camino: performance.now() / 70, dir: o.d, miraIzq: o.d === 'izq' ? true : o.d === 'der' ? false : (o.miraIzq !== false)};
+  VO = {nombre: o.n, x: o.x, y: o.y, camina, camino: performance.now() / 70, dir: o.d, miraIzq: o.d === 'izq' ? true : o.d === 'der' ? false : (o.miraIzq !== false)};
   o.miraIzq = VO.miraIzq;
   try{ return dibujarMontado(ctx, ox, oy, o.d, 0, o.av, o.mo); }
   catch(e){ return false; }
@@ -5749,7 +6084,8 @@ function espumaAlMoverse(ctx, cx, y, rx, t){
   ctx.restore();
 }
 function dibujarMontado(ctx, ox, oy, dir, paso, av, clave){
-  if(MONTURA_HD[clave + '-' + av] && dibujarMontadoHD(ctx, ox, oy, dir, MONTURAS[clave], clave + '-' + av)) return true;
+  const hdk = claveHD(clave, av, VO ? VO.nombre : jugador);
+  if(MONTURA_HD[hdk] && dibujarMontadoHD(ctx, ox, oy, dir, MONTURAS[clave], hdk)) return true;
   const m = MONTURAS[clave];
   const sp = m && monturaImagen(m);
   if(!sp || !sp.cuerpo) return false;                 // todavía cargando: se ve el entrenador a pie
@@ -5787,6 +6123,13 @@ function dibujarMontado(ctx, ox, oy, dir, paso, av, clave){
   return true;
 }
 function dibujarJugador(ctx, ox, oy){
+  if(typeof enBote !== 'undefined' && enBote){   // en el bote de la Bahía de Pesca: casco atrás, entrenador sentado y borde adelante
+    const mece = Math.sin(Date.now() / 420) * .7;   // el bote se mece; el entrenador va sentado (no camina, rema)
+    dibujarBote(ctx, ox, oy + 3 + mece, 'atras');
+    dibujarEntrenador(ctx, ox, oy - 3 + mece, advDir, 0, avatarActual);
+    dibujarBote(ctx, ox, oy + 3 + mece, 'frente');
+    return;
+  }
   if(montura && tiendaDiamantes() && dibujarMontado(ctx, ox, oy, advDir, advPaso, avatarActual, montura)) return;
   dibujarEntrenador(ctx, ox, oy, advDir, advPaso, avatarActual);
 }
@@ -5816,8 +6159,23 @@ function monturaPreferida(){
     }
     return monturaElegirServidor(null);
   }
+  if(Object.keys(monturas).length > 1) return monturaMenuAbrir(b);   // 01/12 Zeta: con más de una, se elige ahí mismo cuál ponerse
   monturaElegirServidor(monturaPreferida());
 }; })();
+function monturaMenuCerrar(){ const m = document.getElementById('advMontMenu'); if(m) m.remove(); }
+function monturaMenuAbrir(btn){
+  if(document.getElementById('advMontMenu')) return monturaMenuCerrar();
+  const menu = document.createElement('div'); menu.id = 'advMontMenu'; menu.className = 'adv-montmenu';
+  Object.keys(monturas).forEach(clave => {
+    const m = MONTURAS[clave]; if(!m) return;
+    const o = document.createElement('button'); o.type = 'button'; o.setAttribute('aria-label', 'Subirte a ' + m.nombre);
+    o.innerHTML = `<img src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/versions/generation-vii/icons/${m.id}.png" alt=""><span>${m.nombre}</span>`;
+    o.onclick = ev => { ev.stopPropagation(); monturaMenuCerrar(); try{ localStorage.setItem('album-montura-ultima', clave); }catch(e){} monturaElegirServidor(clave); };
+    menu.appendChild(o);
+  });
+  btn.parentNode.appendChild(menu);
+  setTimeout(() => document.addEventListener('pointerdown', function f(ev){ if(!menu.contains(ev.target)){ monturaMenuCerrar(); document.removeEventListener('pointerdown', f); } }), 0);
+}
 
 /* Qué pokébola hay tirada en cada casillero. Sale por rareza, pero de forma
    DETERMINÍSTICA (a partir de la posición, con el mismo ruido que usa el
@@ -6748,6 +7106,7 @@ function advRender(){
   botonIncursion();
   if(typeof dibujarOtros === 'function') dibujarOtros(ctx, camX, camY, vw, vh, escala);   // Aventura en vivo (servidor.js)
   dibujarJugador(ctx, advPx - camX, advPy - camY);
+  if(typeof pescaDibujar === 'function') pescaDibujar(ctx, camX, camY);   // caña, boya y chispas de la pesca (servidor.js)
   // quiénes pueden quedar tapados por una copa: yo y los Pokémon salvajes (los demás entrenadores también)
   const tapa = [{x0: advPx - camX + 1, x1: advPx - camX + 15, y0: advPy - camY - 2, y1: advPy - camY + 16, pie: advPy - camY + 16}];
   sprites.forEach(sp => tapa.push({x0: sp.px - 1, x1: sp.px + 17, y0: sp.px === undefined ? 0 : sp.py - 8, y1: sp.py + 15, pie: sp.py + 15}));
@@ -6947,13 +7306,14 @@ function advChoca(px, py){
   const esquinas = [[x0, y0], [x0 + CAJA.w - 1, y0], [x0, y0 + CAJA.h - 1], [x0 + CAJA.w - 1, y0 + CAJA.h - 1]];
   return esquinas.some(([cx, cy]) => {
     const t = advTileEn(Math.floor(cx / ADV_PX), Math.floor(cy / ADV_PX));
+    if(typeof enBote !== 'undefined' && enBote) return !(t && (t.pinta === 'agua' || t.pinta === 'bote') && enZonaPescaTile(Math.floor(cx / ADV_PX), Math.floor(cy / ADV_PX)));   // en bote: sólo se navega el agua de la Bahía
     return !t || (!t.walk && !(t.pinta === 'agua' && (montadoVolando() || montadoSurfea())));   // volando o surfeando se pasa por arriba del agua
   });
 }
 function montadoVolando(){ return !!(montura && tiendaDiamantes() && MONTURAS[montura] && MONTURAS[montura].vuela); }
 function montadoSurfea(){ return !!(montura && tiendaDiamantes() && MONTURAS[montura] && MONTURAS[montura].surfea); }
 /* Qué tipo de encuentro da un casillero: el agua sólo da Pokémon si vas surfeando (el servidor lo vuelve a chequear) */
-function encuentroDe(t){ return t && (t.encuentro || (t.pinta === 'agua' && montadoSurfea() ? 'agua' : null)); }
+function encuentroDe(t){ return t && (t.encuentro || (t.pinta === 'agua' && montadoSurfea() && !(typeof enZonaPescaTile === 'function' && enZonaPescaTile(Math.floor((advPx + 8) / ADV_PX), Math.floor((advPy + 11) / ADV_PX))) ? 'agua' : null)); }   // en la Bahía de Pesca nadar no da salvajes
 
 /* ====================== COMPAÑERO (13/11 Zeta) ======================
    Un Pokémon de tu álbum te sigue por la Aventura, caminando detrás tuyo por el mismo camino (el rastro de tus pasos), con saltitos al andar
@@ -7295,19 +7655,28 @@ function advDprLienzo(){
 }
 let advArenaEl, advPanelT = 0, advPanelAbierto = false;
 /* 24/11: medición oculta (el mapa queda lento después de una incursión): guarda en 'adv-diag' los ms por cuadro caminando antes de abrir la arena y ~6 s después de cerrarla */
-let diagAntes = 0, diagCierre = 0;
+/* 29/11: la medición es sólo de cuadros CAMINANDO: la base (antes de la arena) y 150 cuadros después de volver de una incursión; se manda al servidor */
+let diagBase = 16, diagN = 0, diagAntes = null, diagDespues = null;
 function diagArena(fase){
-  if(fase === 'abre'){ if(!diagCierre) diagAntes = Math.round(advMedia * 10) / 10; diagCierre = 0; return; }
-  diagCierre = performance.now();
+  if(fase === 'abre'){ diagAntes = diagN > 60 ? Math.round(diagBase * 10) / 10 : null; diagDespues = null; }
 }
-function diagRevisar(ahora){
-  if(!diagCierre || ahora - diagCierre < 6000) return;
-  diagCierre = 0;
+function diagMedirDespues(antes, recargo){ diagDespues = {antes, recargo, n: 0, suma: 0}; }
+function diagRevisar(ms){
+  ms = Math.min(ms, 200);
+  const d = diagDespues;
+  if(!d){ diagN++; diagBase += (ms - diagBase) * .02; return; }
+  if(++d.n <= 30) return;   // los primeros cuadros no cuentan
+  d.suma += ms;
+  if(d.n < 180) return;
+  diagDespues = null;
+  const dato = {antes: d.antes, despues: Math.round(d.suma / 150 * 10) / 10, recargo: d.recargo, nivel: advNivel,
+    mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null, ua: navigator.userAgent.slice(0, 120)};
   try{
     const l = JSON.parse(localStorage.getItem('adv-diag') || '[]');
-    l.push({t: new Date().toISOString().slice(0, 16), antes: diagAntes, despues: Math.round(advMedia * 10) / 10, nivel: advNivel, mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null, ua: navigator.userAgent.slice(0, 90)});
+    l.push(Object.assign({t: new Date().toISOString().slice(0, 16)}, dato));
     localStorage.setItem('adv-diag', JSON.stringify(l.slice(-15)));
   }catch(e){}
+  try{ if(typeof enviarDiag === 'function') enviarDiag(dato); }catch(e){}
 }
 function advCiclo(ahora){
   if(!advAbierto){ advRaf = null; advAbiertoT = 0; return; }
@@ -7330,7 +7699,7 @@ function advCiclo(ahora){
   if(quieto){ advSalto = !advSalto; if(advSalto){ try{ advPaso1(dt); }catch(e){ console.error('advCiclo', e); } return; } }
   else {
     advMedia += (Math.min(real, 200) - advMedia) * .08;
-    diagRevisar(ahora);
+    diagRevisar(real);
     if(!advAbiertoT) advAbiertoT = ahora;
     const puedeBajar = advNivel < 2 && advDprLienzo() > 1 && ahora - advAbiertoT > 3000;   // los primeros segundos no cuentan (se están armando el mapa y los dibujos)
     if(advMedia > 34 && puedeBajar){
@@ -7383,7 +7752,7 @@ let encuentro = null;
 /* Quién sale en el encuentro: lo sortea el juego o, con servidor, el servidor. */
 function salirEncuentro(t, x, y){
   if(MODO_SERVIDOR) return encuentroServidor(x, y);
-  const pool = poolBioma(t.encuentro), sale = [elegirPesado(pool)];
+  const pool = poolBioma(juntoAAgua(x, y) ? 'agua' : t.encuentro, undefined, juntoAArbol(x, y)), sale = [elegirPesado(pool)];
   for(let i = 0; i < 8 && sale.length < 3; i++){ const q = elegirPesado(pool); if(!sale.includes(q)) sale.push(q); }
   aparecerSalvajes(sale, x, y);
 }
@@ -7538,6 +7907,20 @@ function renderTienda(){
     fila.appendChild(btn);
     lista.appendChild(fila);
   });
+  if(piedrasVisibles()){   // 29/11 Zeta: las Piedras de poder también se compran en la Tienda
+    const sec = document.createElement('div');
+    sec.innerHTML = `<div style="font-family:'Baloo 2',sans-serif;font-size:13px;margin:14px 0 8px;">💠 Piedras de poder · ${PIEDRA_PRECIO} 💎 cada una · tenés <b>${diamantes}</b> diamantes</div><div class="tienda-piedras">` +
+      Object.keys(TYPE_LABEL).map(t => `<button type="button" class="tienda-piedra" data-piedra-comprar="${t}" aria-label="Comprar piedra de ${TYPE_LABEL[t]} por ${PIEDRA_PRECIO} diamantes"${diamantes < PIEDRA_PRECIO ? ' disabled' : ''}>${iconoPiedra(t, 46)}<b>${TYPE_LABEL[t]}</b><small>Tenés ${piedras[t] || 0}</small></button>`).join('') + '</div>';
+    lista.appendChild(sec);
+  }
+  if(megasVisibles()){
+    const sec = document.createElement('div');
+    const mias = listaMegas().filter(m => state[m.base] && state[m.base].got);
+    sec.innerHTML = `<details class="tienda-megas"${renderTienda.megasAbierto ? ' open' : ''}><summary>🔮 Megapiedras · ${MEGA_PRECIO} 💎 cada una (${mias.length} para tus Pokémon)</summary>${mias.map(m => filaMega(m, 'comprar')).join('') || '<p class="mochila-nota">Conseguí primero un Pokémon que pueda mega evolucionar.</p>'}</details>`;
+    sec.firstElementChild.addEventListener('toggle', e => { renderTienda.megasAbierto = e.target.open; });
+    lista.appendChild(sec);
+  }
+  if(typeof pescaVisible === 'function' && pescaVisible()) lista.appendChild(pescaTiendaSeccion());   // 02/12 cañas de la Bahía de Pesca (servidor.js)
   /* 13/11 Zeta: las azules, ultra y maestra ya no se compran: se CAMBIAN por las de abajo (CANJES_BOLAS, igual que el servidor) */
   const titX = document.createElement('div');
   titX.style.cssText = "font-family:'Baloo 2',sans-serif;font-size:13px;margin:14px 0 8px;";
@@ -7970,6 +8353,9 @@ const REGALOS = [
     quitar: [{id:150, f:100, s:true}], siCobro: 'zeta-mewtwo-acorazado-20261022' },
   { id: 'zeta-acorazado-especial-20261022', para: 'zeta centeno', monedas: 0, especiales: [{id:10150, f:100}] },
   /* 13/11/2026: Pikachu de Ash (edición especial, 6 ataques) SÓLO para la cuenta principal de Zeta (la del Mostaza se sacó a pedido: no llegó y prefirió no arriesgar mandárselo a otra persona). */
+  /* 29/11: las 56 megas para que Zeta las pruebe antes de liberarlas */
+  { id: 'zeta-megas-prueba-20261129', para: 'zeta centeno', monedas: 0, especiales: [
+    {id:10033, f:100}, {id:10035, f:100}, {id:10036, f:100}, {id:10090, f:100}, {id:10073, f:100}, {id:10278, f:100}, {id:10037, f:100}, {id:10279, f:100}, {id:10071, f:100}, {id:10038, f:100}, {id:10039, f:100}, {id:10280, f:100}, {id:10040, f:100}, {id:10041, f:100}, {id:10042, f:100}, {id:10281, f:100}, {id:10043, f:100}, {id:10044, f:100}, {id:10282, f:100}, {id:10283, f:100}, {id:10045, f:100}, {id:10072, f:100}, {id:10046, f:100}, {id:10047, f:100}, {id:10284, f:100}, {id:10048, f:100}, {id:10049, f:100}, {id:10065, f:100}, {id:10050, f:100}, {id:10064, f:100}, {id:10051, f:100}, {id:10066, f:100}, {id:10052, f:100}, {id:10053, f:100}, {id:10054, f:100}, {id:10055, f:100}, {id:10070, f:100}, {id:10087, f:100}, {id:10067, f:100}, {id:10056, f:100}, {id:10057, f:100}, {id:10074, f:100}, {id:10089, f:100}, {id:10076, f:100}, {id:10062, f:100}, {id:10063, f:100}, {id:10079, f:100}, {id:10088, f:100}, {id:10058, f:100}, {id:10059, f:100}, {id:10060, f:100}, {id:10068, f:100}, {id:10285, f:100}, {id:10286, f:100}, {id:10069, f:100}, {id:10075, f:100}] },
   { id: 'pikachu-ash-zeta-mostaza-20261113', para: 'zeta centeno', monedas: 0, especiales: [{id:10156, f:100}] },
   /* 13/11/2026: pedido de Zeta — 20.000 monedas para El Mago, El Pela y JokeR (nombres confirmados en la base: 'el mago', 'el pela', 'joker'; sin variantes para no mandarle a otra persona). */
   { id: 'monedas-20000-mago-pela-joker-20261113', para: ['el mago', 'el pela', 'joker'], monedas: 20000 },
@@ -8594,7 +8980,7 @@ function eventoInicioMs(ev){
 
 function enviarPuntajeEvento(){
   const ev = eventoActivo();
-  if(MODO_SERVIDOR){ if(ev) cargarTopEvento(ev); return; }
+  if(MODO_SERVIDOR){ if(ev && !ev.torneo) cargarTopEvento(ev); return; }
   if(!ev || !jugador) return;
   const vista = eventoVistaActiva();
   let completo = false, duracionMs = 0;
@@ -8722,12 +9108,14 @@ function sincronizarEvento(){
   banner.classList.toggle('evento-halloween', ev.tema === 'halloween');
   banner.hidden = false;
   if(advAbierto) sacarDeZonaCerrada();
-  tab.hidden = false;
+  tab.hidden = !!ev.torneo;   // la Liga del Fest (modo torneo) no tiene ranking de evento: su carrera se ve en Mi Liga
 
   if(eventoYaIniciado !== ev.slug){
     eventoYaIniciado = ev.slug;
-    cargarTopEvento(ev);
-    if(jugador) enviarPuntajeEvento();
+    if(!ev.torneo){
+      cargarTopEvento(ev);
+      if(jugador) enviarPuntajeEvento();
+    }
   }
 
   if(vistaActual !== vistaEventoPrevia){
@@ -9494,7 +9882,7 @@ function tiposDelClimaActual(){ return (CLIMA_TIPOS_JS[CLIMA.condicion] || []).c
 function textoAvisoClima(){
   const partes = [];
   const c = CLIMA_INFO[CLIMA.condicion];
-  if(c) partes.push(c.ico + ' ' + c.aviso + ': salen más Pokémon de <b>' + c.tipos + '</b>.');
+  if(c) partes.push(c.ico + ' ' + c.aviso + ': al aire libre salen más Pokémon de <b>' + c.tipos + '</b>.');
   if(CLIMA.noche) partes.push('🌙 Es de noche en Jujuy: salen más Pokémon <b>Fantasma y Siniestro</b>.');
   return partes.join('<br>');
 }
@@ -9524,6 +9912,7 @@ function climaVisible(){
   if(document.hidden) return false;
   /* 03/11: el clima (y la noche) SOLO se ven en el mapa de la Aventura mientras recorrés; no en encuentros, peleas ni incursiones */
   if(!document.querySelector('#advOverlay.show')) return false;
+  if(advMapa === 'cueva' || advMapa === 'mina') return false;   // 01/12 Zeta: adentro de las cuevas no llueve
   if(document.querySelector('#encOverlay.show, #arenaOverlay.show, #battleOverlay.show')) return false;
   return !document.querySelector('#pokedexOverlay.show, #intercambioOverlay.show, #shopOverlay.show, #compOverlay.show, #detalleOverlay.show, #specialOverlay.show, #codigoCardOverlay.show, #quizOverlay.show, #novedadesOverlay.show, #evolucionOverlay.show, #repetidasOverlay.show, #nameOverlay.show, #pinOverlay.show');
 }
@@ -9628,7 +10017,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if(e.key !== 'Escape' || advAbierto) return;
-  const cierres = ['novedadesCierraBtn','compCloseBtn','detalleCloseBtn','evolucionCloseBtn','intercambioCloseBtn','shopCloseBtn','pokedexCloseBtn','closeBtn','quizCloseBtn','battleCloseBtn','repetidasCloseBtn'];
+  const cierres = ['novPiedrasCierraBtn','novedadesCierraBtn','compCloseBtn','detalleCloseBtn','evolucionCloseBtn','intercambioCloseBtn','shopCloseBtn','pokedexCloseBtn','closeBtn','quizCloseBtn','battleCloseBtn','repetidasCloseBtn'];
   for(const id of cierres){
     const b = document.getElementById(id);
     const ov = b && b.closest('.overlay');
@@ -9776,7 +10165,7 @@ window.addEventListener('online', () => { if(topFallo) cargarTop(); });
   let entro = false;
   function entrar(){
     if(entro) return; entro = true;
-    if(eraNuevo){ try{ localStorage.setItem('album-novedades-id', NOVEDADES_ID); localStorage.setItem('album-novedades-veces', String(NOVEDADES_VECES)); }catch(e){} }   // los nuevos ven la guía, no el cartel de novedades
+    if(eraNuevo){ try{ NOVEDADES.forEach(n => { localStorage.setItem(n.clave + '-id', n.id); localStorage.setItem(n.clave + '-veces', String(n.veces)); }); }catch(e){} }   // los nuevos ven la guía, no los carteles de novedades
     abrirAventura();
     if(eraNuevo) setTimeout(() => guiaAutomatica(0), 1500);
   }

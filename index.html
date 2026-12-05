@@ -22,9 +22,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261246">
+<link rel="stylesheet" href="styles.css?v=20261279">
 </head>
 <body>
+<!-- 29/11: reinicio al salir de una incursión: tapa todo en negro mientras el juego vuelve a cargar -->
+<div class="reinicio" id="reinicio" role="status" aria-live="polite" hidden>
+  <div class="pk-bola" aria-hidden="true"></div>
+  <div class="pk-cargando" id="reinicioTxt">Cargando<span class="pk-puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></div>
+</div>
+<script>try{ if(sessionStorage.getItem('rz-tras-incursion')) document.getElementById('reinicio').hidden = false; }catch(e){}</script>
 <div class="portada" id="portada" role="dialog" aria-modal="true" aria-labelledby="portadaTit">
   <div class="portada-body">
     <h1 class="portada-tit" id="portadaTit"><span class="marca-ball" aria-hidden="true"></span>Entrenadores <span class="marca-pk">RZ</span></h1>
@@ -177,6 +183,13 @@
   <div class="adv-stick" id="advStick"><div class="knob" id="advKnob"></div></div>
   <button class="adv-chatbtn" id="advChatBtn" hidden aria-label="Escribir un mensaje">💬</button>
   <button class="adv-chatbtn adv-batbtn" id="advBatBtn" hidden aria-label="Buscar una batalla con otro entrenador">⚔️</button>
+  <div class="adv-pesca" id="advPesca" hidden>
+    <div class="adv-pesca-info" id="advPescaInfo"></div>
+    <div class="adv-pesca-botones">
+      <button type="button" class="adv-pesca-btn" id="advBoteBtn" hidden></button>
+      <button type="button" class="adv-pesca-btn principal" id="advPescarBtn">🎣 Pescar</button>
+    </div>
+  </div>
   <button class="adv-chatbtn adv-montbtn" id="advMontBtn" hidden aria-label="Subirte o bajarte de tu montura"></button>
   <div class="adv-atajos" id="advAtajos">
     <button type="button" class="adv-atajo adv-solo-central" id="advSobreBtn" aria-label="Abrir un sobre de figuritas"><span aria-hidden="true"><img class="ico-item ico-anime" src="images/iconos/pack.png" alt="" width="32" height="32"></span><small>Sobre</small></button>
@@ -187,6 +200,7 @@
     <button type="button" class="adv-atajo adv-solo-central" id="advArenaBtn" aria-label="Arena de batalla"><span aria-hidden="true"><img class="ico-item ico-anime" src="images/iconos/battle.png" alt="" width="32" height="32"></span><small>Arena</small></button>
     <button type="button" class="adv-atajo adv-solo-central" id="advRankBtn" aria-label="Rankings"><span aria-hidden="true"><img class="ico-item ico-anime" src="images/iconos/trophy.png" alt="" width="32" height="32"></span><small>Ranking</small></button>
     <button type="button" class="adv-atajo" id="advTiendaBtn" aria-label="Tienda: comprar y cambiar pokébolas y monturas"><span aria-hidden="true"><img class="ico-item ico-anime" src="images/iconos/cart.png" alt="" width="32" height="32"></span><small>Tienda</small></button>
+    <button type="button" class="adv-atajo" id="advMochilaBtn" aria-label="Mochila: tus objetos" hidden><span aria-hidden="true"><img class="ico-item ico-anime" src="images/iconos/mochila.png" alt="" width="32" height="32"></span><small>Mochila</small></button>
     <button type="button" class="adv-atajo" id="advPokedexBtn" aria-label="Abrir la Pokédex"><span aria-hidden="true"><img class="ico-item" src="images/pokedex-icon.png" alt="" width="32" height="32"></span><small>Pokédex</small></button>
     <button type="button" class="adv-atajo" id="advCodigosBtn" aria-label="Códigos: generar o ingresar un código de intercambio"><span aria-hidden="true">🎟️</span><small>Códigos</small></button>
     <button type="button" class="adv-atajo" id="advMisBtn" aria-label="Misiones y medallas"><span aria-hidden="true"><img class="ico-item ico-anime" src="images/iconos/scroll.png" alt="" width="32" height="32"></span><small>Misiones</small><i class="adv-atajo-punto" id="advMisPunto" hidden></i></button>
@@ -218,6 +232,13 @@
       <h4>Misiones de hoy</h4>
       <div id="advMisLista"></div>
       <button type="button" class="adv-inc-cerrar" id="advMisCerrar">Cerrar</button>
+    </div>
+  </div>
+  <div class="adv-incpanel" id="advMochilaPanel" hidden role="dialog" aria-modal="true" aria-label="Mochila">
+    <div class="adv-incpanel-caja adv-mis-caja">
+      <h3>🎒 Mochila</h3>
+      <div id="advMochilaCuerpo"></div>
+      <button type="button" class="adv-inc-cerrar" id="advMochilaCerrar">Cerrar</button>
     </div>
   </div>
   <div class="adv-incpanel" id="advLigaGuiaPanel" hidden role="dialog" aria-modal="true" aria-label="Guía de la Liga">
@@ -310,6 +331,27 @@
     </div>
     <div id="rankHost"></div>
     <button class="close-btn" id="rankCloseBtn" style="margin-top:16px;">Cerrar</button>
+  </div>
+</div>
+
+<div class="overlay" id="novPiedrasOverlay" role="dialog" aria-modal="true" aria-labelledby="novPiedrasTit" style="z-index:75;">
+  <div class="reveal-panel nov-panel" style="max-width:430px;margin:0 auto;">
+    <span class="nov-pill">NOVEDADES</span>
+    <h2 id="novPiedrasTit">¡Llegaron las Piedras de poder!</h2>
+    <div aria-hidden="true" style="display:flex;justify-content:center;gap:8px;"><img src="images/piedras/fire.png" alt="" width="72" height="72"><img src="images/piedras/water.png" alt="" width="72" height="72"><img src="images/piedras/grass.png" alt="" width="72" height="72"><img src="images/piedras/electric.png" alt="" width="72" height="72"></div>
+    <div class="nov-card nov-pelea"><div class="nov-ico" aria-hidden="true">💪</div><div>
+      <h3>Subí el poder base</h3>
+      <p>Cada mejora da <b>+10</b>, hasta <b>+100</b>. Tu Pokémon gana vida y fuerza en las peleas.</p>
+    </div></div>
+    <div class="nov-card nov-evo"><div class="nov-ico" aria-hidden="true">💠</div><div>
+      <h3>Cómo se usan</h3>
+      <p>Hay una piedra por <b>tipo</b>. Entrá a la ficha de un Pokémon de ese tipo con <b>NV 100</b>. Cada mejora pide más piedras, y los más raros piden más. <b>No se recuperan</b>.</p>
+    </div></div>
+    <div class="nov-card nov-pelea"><div class="nov-ico" aria-hidden="true">🎒</div><div>
+      <h3>Cómo se consiguen</h3>
+      <p>En la <b>Tienda</b> por <b>100 💎</b>. Con suerte, al ganar una <b>incursión</b> o en el <b>cofre de Dúo</b>. El <b>1º</b> de cada ranking semanal gana una. Las ves en tu <b>Mochila</b>.</p>
+    </div></div>
+    <button class="close-btn" id="novPiedrasCierraBtn" style="margin-top:14px;">Siguiente</button>
   </div>
 </div>
 
@@ -665,14 +707,14 @@
   <div class="ar-root" id="arRoot"></div>
 </div>
 
-<script src="evoluciones.js?v=20261129"></script>
-<script src="musica.js?v=20261229"></script>
-<script src="app.js?v=20261246"></script>
-<script src="servidor.js?v=20261246"></script>
-<script src="duo.js?v=20261246"></script>
+<script src="evoluciones.js?v=20261279"></script>
+<script src="musica.js?v=20261279"></script>
+<script src="app.js?v=20261279"></script>
+<script src="servidor.js?v=20261279"></script>
+<script src="duo.js?v=20261279"></script>
 <script src="pixfx.js?v=3"></script>
-<script src="arena.js?v=20261246"></script>
-<script src="portada.js?v=20261216"></script>
+<script src="arena.js?v=20261279"></script>
+<script src="portada.js?v=20261279"></script>
 <script>
 /* Guardado del juego en el celular (sw.js): sólo en el sitio real, nunca en pruebas locales */
 if('serviceWorker' in navigator && location.protocol === 'https:' && /(^|\.)entrenadoresrz\.com$/.test(location.hostname)){

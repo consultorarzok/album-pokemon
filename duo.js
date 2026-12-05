@@ -100,7 +100,7 @@ function duoPintar(){
     f.appendChild(acc); cont.appendChild(f);
   });
   const cofre = mio.hechas.length >= Object.keys(d.misiones).length;
-  cont.appendChild(duoNodo('duo-nota', cofre ? '🎁 ¡Hiciste las 4 de hoy! Cofre cobrado: 1.000 monedas y 3 Ultra Ball.' : 'Si hacés las 4 en el día: cofre con 1.000 monedas y 3 Ultra Ball. Los lugares cambian cada día.'));
+  cont.appendChild(duoNodo('duo-nota', cofre ? '🎁 ¡Hiciste las 4 de hoy! Cofre cobrado: 2.500 monedas y 3 Ultra Ball.' : 'Si hacés las 4 en el día: cofre con 2.500 monedas y 3 Ultra Ball. Los lugares cambian cada día.'));
   if(du) cont.appendChild(duoBoton('Dejar el dúo', () => { if(confirm('¿Dejar el dúo? Se corta la misión en curso.')) duoEnviar('salir'); }, 'btn-sec'));
 }
 function duoPintarMision(cont, d, m){

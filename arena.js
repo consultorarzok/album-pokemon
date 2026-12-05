@@ -69,7 +69,8 @@ const ZOOM_1V1 = .72;         // 12/11 Zeta: la cámara un poco más lejos en el
 const ZONA_CENTRO = 1.3, ZONA_BORDE = .4;   // 13/11 Zeta: en el centro de la zona pega más que en la punta
 const RADIO_ZONA = 2;          // 13/11 Zeta: ataques de zona con el radio al DOBLE (primero lo pidió triple, después lo bajó un punto)
 const VEL_BASE = 34;          // en unidades u() por segundo
-const ACEL = 11;              // qué tan rápido llega a la velocidad pedida (inercia)
+const ACEL = 11;
+const VOLUMEN = true;            // 29/11 Zeta: giro 3D del cuerpo para que no se vean planos (ver dibujar)              // qué tan rápido llega a la velocidad pedida (inercia)
 
 /* Críticos y velocidad propios de cada Pokémon: salen de su número y de su tipo,
    así que son siempre los mismos para el mismo Pokémon. */
@@ -83,6 +84,7 @@ const SESGO_VEL  = {electric:.22, flying:.18, bug:.10, ghost:.08, psychic:.06, f
    La fuerza NO sube con repetidas (sólo con monedas). */
 const TOPE_CRIT = .35, TOPE_VEL = 1.35;
 const estN = (ej, k) => Math.max(0, Math.min(5, Math.floor(Number(ej && ej.est && ej.est[k])) || 0));
+const pbExtra = ej => 10 * Math.max(0, Math.min(10, Math.floor(Number(ej && ej.pb)) || 0));   // 29/11: Piedras de poder (+10 de poder base por escalón)
 const cdEsq = e => Math.max(.5, ESQ.cd - .08 * (e.mon && e.mon.est ? estN({est:e.mon.est}, 've') : 0));
 function statsEj(p, ej){
   const st = (ej && ej.v) ? Object.assign({}, statsDe(p), {vel:ej.v}) : (p.especial && VEL_ESPECIAL[p.id]) ? Object.assign({}, statsDe(p), {vel:VEL_ESPECIAL[p.id]}) : statsDe(p);
@@ -1279,7 +1281,64 @@ const MOVS_ESPECIALES = {
   /* Pikachu de Ash (anime): básicos Ataque Rápido y Cola Férrea; ultis Impactrueno (con su saltito) y Bola Voltio; los 2 medios salen al azar entre los ataques ELÉCTRICOS que puede tener Pikachu (según la serie del ejemplar) */
   10156: {corto:['Ataque Rápido','normal','golpe'], corto2:['Cola Férrea','steel','golpe'],
           largo:['Impactrueno','electric','impactrueno'], largo2:['Bola Voltio','electric','bolaVoltio','voltio']},
-  10155: {corto:['Puño Hoopa','dark','golpe'], medio:['Portal Anillo','psychic','onda','anillo'], largo:['Dimensión Total','psychic','rayo']}
+  10155: {corto:['Puño Hoopa','dark','golpe'], medio:['Portal Anillo','psychic','onda','anillo'], largo:['Dimensión Total','psychic','rayo']},
+  /* 29/11 Zeta: las MEGA tienen ataques fijos propios (los de firma o los más fuertes de cada una), con la potencia de las especiales */
+  10033: {corto:['Látigo Cepa','grass','latigo'], medio:['Bomba Lodo','poison','lodo'], largo:['Planta Feroz','grass','zona']},   // Mega Venusaur
+  10035: {corto:['Golpe Aéreo','flying','garra'], medio:['Pirotecnia','fire','bola','llama'], largo:['Llamarada','fire','zona']},   // Mega Charizard Y
+  10036: {corto:['Mordisco','dark','mordisco'], medio:['Hidropulso','water','onda'], largo:['Hidrocañón','water','rayo']},   // Mega Blastoise
+  10090: {corto:['Aguijón Letal','bug','aguijon'], medio:['Pin Misil','bug','agujas'], largo:['Al Ataque','bug','embestida']},   // Mega Beedrill
+  10073: {corto:['Ataque Ala','flying','golpe'], medio:['Aire Afilado','flying','tornado','medialuna'], largo:['Vendaval','flying','lluvia','pluma']},   // Mega Pidgeot
+  10278: {corto:['Megapuño','normal','golpe'], medio:['Meteoros','normal','estrella','estrella'], largo:['Fuerza Lunar','fairy','rayo']},   // Mega Clefable
+  10037: {corto:['Psicocorte','psychic','garra'], medio:['Poder Reserva','psychic','bola'], largo:['Psíquico','psychic','zona']},   // Mega Alakazam
+  10279: {corto:['Hoja Aguda','grass','garra'], medio:['Bomba Ácida','poison','lodo'], largo:['Lluevehojas','grass','lluvia','hoja']},   // Mega Victreebel
+  10071: {corto:['Cabezazo Zen','psychic','golpe'], medio:['Escaldar','water','chorro'], largo:['Premonición','psychic','lluvia','estrella']},   // Mega Slowbro
+  10038: {corto:['Puño Sombra','ghost','golpe'], medio:['Bola Sombra','ghost','bola','bola'], largo:['Mismo Destino','ghost','zona']},   // Mega Gengar
+  10039: {corto:['Doble Golpe','normal','golpe'], medio:['Bomba Sónica','normal','onda','anillo'], largo:['Gigaimpacto','normal','embestida']},   // Mega Kangaskhan
+  10280: {corto:['Giro Rápido','normal','cuerpo'], medio:['Psicorrayo','psychic','onda','arcoiris'], largo:['Hidrobomba','water','rayo']},   // Mega Starmie
+  10040: {corto:['Tijera X','bug','garra'], medio:['Tajo Aéreo','flying','tornado','medialuna'], largo:['Megacuerno','bug','embestida']},   // Mega Pinsir
+  10041: {corto:['Triturar','dark','mordisco'], medio:['Ciclón','dragon','tornado'], largo:['Hiperrayo','normal','rayo']},   // Mega Gyarados
+  10042: {corto:['Colmillo Hielo','ice','mordisco'], medio:['Poder Pasado','rock','piedra'], largo:['Roca Afilada','rock','lluvia','roca']},   // Mega Aerodactyl
+  10281: {corto:['Golpe Bis','dragon','golpe'], medio:['Dragoaliento','dragon','onda','llama'], largo:['Enfado','dragon','embestida']},   // Mega Dragonite
+  10043: {corto:['Ultrapuño','fighting','golpe'], medio:['Psicocarga','psychic','onda'], largo:['Psicoataque','psychic','zona']},   // Mega Mewtwo X
+  10044: {corto:['Confusión','psychic','golpe'], medio:['Fotocolisión','psychic','bola'], largo:['Géiser Fotónico','psychic','rayo']},   // Mega Mewtwo Y
+  10282: {corto:['Brazo Pincho','grass','golpe'], medio:['Viento Feérico','fairy','tornado'], largo:['Rayo Solar','grass','rayo']},   // Mega Meganium
+  10283: {corto:['Hidroariete','water','golpe'], medio:['Furia Dragón','dragon','bola','llama'], largo:['Envite Acuático','water','embestida']},   // Mega Feraligatr
+  10045: {corto:['Puño Trueno','electric','golpe'], medio:['Rayo Carga','electric','rayito'], largo:['Trueno','electric','trueno']},   // Mega Ampharos
+  10072: {corto:['Cola Férrea','steel','golpe'], medio:['Tumba Rocas','rock','piedra'], largo:['Terremoto','ground','propia']},   // Mega Steelix
+  10046: {corto:['Puño Bala','steel','golpe'], medio:['Bomba Imán','steel','estrella','estrella'], largo:['Allanador Férreo','steel','embestida']},   // Mega Scizor
+  10047: {corto:['Brinco','bug','cuerpo'], medio:['Lanzarrocas','rock','piedra'], largo:['A Bocajarro','fighting','embestida']},   // Mega Heracross
+  10284: {corto:['Ala de Acero','steel','golpe'], medio:['Disparo Espejo','steel','onda'], largo:['Pájaro Osado','flying','embestida']},   // Mega Skarmory
+  10048: {corto:['Colmillo Ígneo','fire','mordisco'], medio:['Pulso Umbrío','dark','bola'], largo:['Infierno','fire','rayo']},   // Mega Houndoom
+  10049: {corto:['Giro Vil','dark','golpe'], medio:['Pedrada','rock','piedra'], largo:['Avalancha','rock','lluvia','roca']},   // Mega Tyranitar
+  10065: {corto:['Acróbata','flying','golpe'], medio:['Hoja Mágica','grass','hojas'], largo:['Cuchilla Solar','grass','embestida']},   // Mega Sceptile
+  10050: {corto:['Patada Ígnea','fire','patada'], medio:['Onda Vacío','fighting','onda','medialuna'], largo:['Patada Salto Alta','fighting','embestida']},   // Mega Blaziken
+  10064: {corto:['Puño Hielo','ice','golpe'], medio:['Bomba Fango','ground','lodo','lodo'], largo:['Surf','water','propia']},   // Mega Swampert
+  10051: {corto:['Choque Anímico','fairy','golpe'], medio:['Brillo Mágico','fairy','estrella','estrella'], largo:['Bruma Explosiva','fairy','propia']},   // Mega Gardevoir
+  10066: {corto:['Garra Umbría','ghost','garra'], medio:['Rayo Confuso','ghost','onda'], largo:['Juego Sucio','dark','zona']},   // Mega Sableye
+  10052: {corto:['Golpe Mordaza','dark','mordisco'], medio:['Cañón Resplandor','steel','onda'], largo:['Carantoña','fairy','embestida']},   // Mega Mawile
+  10053: {corto:['Cabeza de Hierro','steel','golpe'], medio:['Antiaéreo','rock','piedra'], largo:['Metaláser','steel','rayo']},   // Mega Aggron
+  10054: {corto:['Puño Drenaje','fighting','golpe'], medio:['Psicoonda','psychic','onda'], largo:['Patada Salto','fighting','embestida']},   // Mega Medicham
+  10055: {corto:['Colmillo Rayo','electric','mordisco'], medio:['Onda Voltio','electric','rayito'], largo:['Electrocañón','electric','rayo']},   // Mega Manectric
+  10070: {corto:['Psicocolmillo','psychic','mordisco'], medio:['Agua Fría','water','chorro'], largo:['Acua Cola','water','embestida']},   // Mega Sharpedo
+  10087: {corto:['Golpe Calor','fire','cuerpo'], medio:['Giro Fuego','fire','bola','llama'], largo:['Estallido','fire','zona']},   // Mega Camerupt
+  10067: {corto:['Picotazo','flying','picotazo'], medio:['Canto Encantador','fairy','onda','nota'], largo:['Vozarrón','normal','propia']},   // Mega Altaria
+  10056: {corto:['Puntada Sombría','ghost','golpe'], medio:['Infortunio','ghost','bola'], largo:['Poltergeist','ghost','embestida']},   // Mega Banette
+  10057: {corto:['Tajo Umbrío','dark','garra'], medio:['Pulso Noche','dark','bola'], largo:['Viento Cortante','normal','lluvia']},   // Mega Absol
+  10074: {corto:['Mordisco','dark','mordisco'], medio:['Rayo Aurora','ice','onda','arcoiris'], largo:['Frío Polar','ice','zona']},   // Mega Glalie
+  10089: {corto:['Garra Dragón','dragon','garra'], medio:['Aire Afilado','flying','tornado','medialuna'], largo:['Vuelo','flying','embestida']},   // Mega Salamence
+  10076: {corto:['Garra Metal','steel','garra'], medio:['Bola Sombra','ghost','bola','bola'], largo:['Puño Meteoro','steel','embestida']},   // Mega Metagross
+  10062: {corto:['Arrumaco','psychic','golpe'], medio:['Bola Neblina','psychic','bola'], largo:['Distorsión','dragon','rayo']},   // Mega Latias
+  10063: {corto:['Garra Dragón','dragon','garra'], medio:['Resplandor','psychic','bola'], largo:['Cometa Draco','dragon','lluvia','estrella']},   // Mega Latios
+  10079: {corto:['Velocidad Extrema','normal','golpe'], medio:['Pulso Dragón','dragon','bola','llama'], largo:['Ascenso Draco','flying','embestida']},   // Mega Rayquaza
+  10088: {corto:['Doble Patada','fighting','patada'], medio:['Beso Dulce','fairy','onda','corazon'], largo:['Megapatada','normal','embestida']},   // Mega Lopunny
+  10058: {corto:['Garra Brutal','normal','garra'], medio:['Arenas Ardientes','ground','tornado'], largo:['Carga Dragón','dragon','embestida']},   // Mega Garchomp
+  10059: {corto:['Puño Incremento','fighting','golpe'], medio:['Esfera Aural','fighting','bola','bola'], largo:['Onda Certera','fighting','zona','bola']},   // Mega Lucario
+  10060: {corto:['Alud','ice','golpe'], medio:['Bomba Germen','grass','semillas'], largo:['Ventisca','ice','lluvia','cristal']},   // Mega Abomasnow
+  10068: {corto:['Psicocorte','psychic','garra'], medio:['Poder Místico','psychic','bola'], largo:['Espada Santa','fighting','embestida']},   // Mega Gallade
+  10285: {corto:['Impresionar','ghost','golpe'], medio:['Viento Hielo','ice','tornado'], largo:['Rayo Hielo','ice','rayo']},   // Mega Froslass
+  10286: {corto:['Puño Fuego','fire','golpe'], medio:['Voto Fuego','fire','bola','llama'], largo:['Envite Ígneo','fire','embestida']},   // Mega Emboar
+  10069: {corto:['Doble Bofetón','normal','golpe'], medio:['Voz Cautivadora','fairy','onda'], largo:['Alboroto','normal','propia']},   // Mega Audino
+  10075: {corto:['Roca Veloz','rock','golpe'], medio:['Joya de Luz','rock','estrella','estrella'], largo:['Tormenta de Diamantes','rock','embestida']},   // Mega Diancie
 };
 /* Ataques sumados a mano al repertorio de un Pokémon, en un botón distinto al del catálogo (10/11 Zeta: Fuego Fatuo como ataque largo
    de Gengar). Sólo entran en el sorteo cuando se CAMBIA un ataque (Entrenar) o cuando el rival saca los suyos al azar: los ejemplares
@@ -2137,7 +2196,7 @@ window.__arenaMovs.fichaStats = (p, ej) => {
   const st = statsEj(p, ej);
   let movs = [];
   try{ const m = movsEjemplar(p, ej || null); movs = ORDEN_BOTONES.map(k => m[k] ? m[k].n : '').filter(Boolean); }catch(e){}
-  return {f, poder:bstDe(p), vida:Math.round((60 + bstDe(p) * .22) * kb * (1 + .04 * estN(ej, 'vi'))), golpe:Math.round(kb * 100 * (1 + .04 * estN(ej, 'da'))), crit:Math.round(st.crit * 100), critMult:st.critMult, vel:Math.max(1, Math.round((st.vel - .65) / .14)), velTxt:(v => '★'.repeat(Math.floor(v)) + (v % 1 ? '½' : ''))(Math.max(1, Math.min(5, Math.round((st.vel - .65) / .07) / 2))), critRaw:st.crit, velRaw:st.vel, topeCrit:TOPE_CRIT, topeVel:TOPE_VEL, est:(ej && ej.est) || null, movs};
+  return {f, poder:bstDe(p) + pbExtra(ej), vida:Math.round((60 + (bstDe(p) + pbExtra(ej)) * .22) * kb * (1 + .04 * estN(ej, 'vi'))), golpe:Math.round(kb * 100 * (1 + .04 * estN(ej, 'da'))), crit:Math.round(st.crit * 100), critMult:st.critMult, vel:Math.max(1, Math.round((st.vel - .65) / .14)), velTxt:(v => '★'.repeat(Math.floor(v)) + (v % 1 ? '½' : ''))(Math.max(1, Math.min(5, Math.round((st.vel - .65) / .07) / 2))), critRaw:st.crit, velRaw:st.vel, topeCrit:TOPE_CRIT, topeVel:TOPE_VEL, est:(ej && ej.est) || null, movs};
 };
 /* 18/11 Zeta: la ficha completa de un ejemplar para la Pokédex y el cuadro de captura: fuerza, vida (PS), golpe, crítico, velocidad y ataques. Misma cuenta que crearMon. */
 window.__arenaMovs.fichaStats = (p, ej) => {
@@ -2145,7 +2204,7 @@ window.__arenaMovs.fichaStats = (p, ej) => {
   const st = statsEj(p, ej);
   let movs = [];
   try{ const m = movsEjemplar(p, ej || null); movs = ORDEN_BOTONES.map(k => m[k] ? m[k].n : '').filter(Boolean); }catch(e){}
-  return {f, poder:bstDe(p), vida:Math.round((60 + bstDe(p) * .22) * kb * (1 + .04 * estN(ej, 'vi'))), golpe:Math.round(kb * 100 * (1 + .04 * estN(ej, 'da'))), crit:Math.round(st.crit * 100), critMult:st.critMult, vel:Math.max(1, Math.round((st.vel - .65) / .14)), velTxt:(v => '★'.repeat(Math.floor(v)) + (v % 1 ? '½' : ''))(Math.max(1, Math.min(5, Math.round((st.vel - .65) / .07) / 2))), critRaw:st.crit, velRaw:st.vel, topeCrit:TOPE_CRIT, topeVel:TOPE_VEL, est:(ej && ej.est) || null, movs};
+  return {f, poder:bstDe(p) + pbExtra(ej), vida:Math.round((60 + (bstDe(p) + pbExtra(ej)) * .22) * kb * (1 + .04 * estN(ej, 'vi'))), golpe:Math.round(kb * 100 * (1 + .04 * estN(ej, 'da'))), crit:Math.round(st.crit * 100), critMult:st.critMult, vel:Math.max(1, Math.round((st.vel - .65) / .14)), velTxt:(v => '★'.repeat(Math.floor(v)) + (v % 1 ? '½' : ''))(Math.max(1, Math.min(5, Math.round((st.vel - .65) / .07) / 2))), critRaw:st.crit, velRaw:st.vel, topeCrit:TOPE_CRIT, topeVel:TOPE_VEL, est:(ej && ej.est) || null, movs};
 };
 function crearMon(p, rival, ejFijo){
   const ej = ejFijo || (rival ? null : mejorEjemplar(p.id));
@@ -2153,7 +2212,7 @@ function crearMon(p, rival, ejFijo){
   /* 14/11 modo historia (Zeta: "muy fáciles"): los Pokémon de los líderes traen 3 multiplicadores del servidor: dif = poder de ataque, vida = vida (el doble o más) y def = defensa (reduce el daño que reciben) */
   const kb = .8 + fz / 250, hpx = (ejFijo && ejFijo.vida) || 1, defx = (ejFijo && ejFijo.def) || 1,
      k = kb * ((ejFijo && ejFijo.dif) || 1) * (1 + .04 * estN(ej, 'da')),   /* 05/11 Zeta: vida y daño van de ×0,80 (fuerza 1) a ×1,20 (fuerza 100); antes .9 + fz/500 (×0,90 a ×1,10) */
-     bst = bstDe(p), max = Math.round((60 + bst * .22) * kb * hpx * (1 + .04 * estN(ej, 'vi')));
+     bst = bstDe(p) + pbExtra(ej), max = Math.round((60 + bst * .22) * kb * hpx * (1 + .04 * estN(ej, 'vi')));
   /* los ataques salen del número de serie del ejemplar (siempre los mismos para esa figurita);
      el rival, como no tiene ejemplar guardado, saca unos al azar en cada pelea */
   const movs = movsEjemplar(p, ej);
@@ -2200,7 +2259,7 @@ TAM_NUEVOS[10156] = {alto:59, dm:6};   // Pikachu de Ash: un poco más grande qu
 /* Los nuevos se ven SIEMPRE de frente (espejado según hacia dónde miran): su dibujo de espalda es otro estilo y otro tamaño. */
 const soloFrente = e => !!(e.mon && ((e.mon.p.id >= 494 && e.mon.p.id < 10000) || e.mon.p.id === 10156));
 function medidas(e, img){
-  const sf = ESCALA_POKE[escalaLado(e)] * (AR && AR.zoom || 1) * (img.dataset.fb ? .25 : 1) * ((e.mon && e.mon.p.escala) || 1) * (e.mon && esHD(e.mon.p.id) && e.mon.p.id < 10000 ? .65 : 1);   // los animados de Showdown (desde el 650) son ~1,5× más grandes que los de Black/White   // el legendario de la incursión tiene el mismo tamaño que todos (Zeta 31/10): sólo es más poderoso   // escala: sprites de Showdown más grandes que los de siempre
+  const sf = ESCALA_POKE[escalaLado(e)] * (AR && AR.zoom || 1) * (img.dataset.fb ? .25 : 1) * ((e.mon && (img.classList.contains('espalda') && e.mon.p.escalaE || e.mon.p.escala)) || 1) * (e.mon && esHD(e.mon.p.id) && e.mon.p.id < 10000 ? .65 : 1);   // los animados de Showdown (desde el 650) son ~1,5× más grandes que los de Black/White   // el legendario de la incursión tiene el mismo tamaño que todos (Zeta 31/10): sólo es más poderoso   // escala: sprites de Showdown más grandes que los de siempre
   let k = G.K * sf;
   /* 13/11 Zeta: los Pokémon NUEVOS (Teselia y Kalos) se veían de tamaños dispares: se escalan por su ALTURA REAL (PokeAPI) con la misma
      relación que ya tienen los demás (alto del dibujo ≈ 51,2 × altura en m ^ 0,31, medida sobre los 490 anteriores), usando el alto real del dibujo
@@ -2358,7 +2417,18 @@ function dibujar(e, dt){
   if(e.stun > 0){ const g = Math.min(1, e.stun / .2); rot -= e.cara * 20 * g; dx += azar(-1, 1) * e.h * .05 - e.cara * e.w * .08 * g; hop += e.h * .07 * g; sx *= 1 - .14 * g; sy *= 1 + .1 * g; }   // el que recibe el golpe se encoge
   e.wrap.style.transform = `translate(${p.x}px,${p.y}px) scale(${e.s})`;
   { const z = Math.round(p.y) + 10; if(e._z !== z){ e._z = z; e.wrap.style.zIndex = z; } }   // 14/11: sólo si cambió (cada escritura obligaba a reordenar las capas)
-  e.cuerpo.style.transform = `translate(${dx}px,${dy - hop}px) rotate(${rot}deg) scale(${sx},${sy})`;
+  /* 29/11 Zeta ("que no se vean planos"): volumen con giro 3D. Al caminar el cuerpo gira hacia donde va (rotateY) y se inclina hacia adelante o atrás
+     según se acerque o se aleje (rotateX); quieto, se balancea despacio cambiando el peso de lado. Sólo transformaciones (no agrega filtros ni capas). */
+  let ry = 0, rx = 0, sk = 0;
+  if(VOLUMEN && !e.rodando){
+    const lx = lim(e.rvx / (vmax || 1), -1.2, 1.2), ly = lim(e.rvy / (vmax || 1), -1.2, 1.2), fq = e.lado === 'yo' ? 0 : 2.3;
+    const quietoK = 1 - Math.min(1, mov / .3);
+    ry = lx * 26 + quietoK * Math.sin(t * 1.25 + fq) * 11;
+    rx = -ly * 12 + quietoK * Math.sin(t * 2.5 + fq) * 3;
+    sk = quietoK * Math.sin(t * 1.25 + fq + .9) * 3.5 - lx * 4;
+    if(e.stun > 0) ry -= e.cara * 30 * Math.min(1, e.stun / .2);
+  }
+  e.cuerpo.style.transform = `translate(${dx}px,${dy - hop}px) perspective(${Math.round((e.h || 60) * 4)}px) rotateY(${ry.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg) rotate(${rot}deg) skewX(${sk.toFixed(1)}deg) scale(${sx},${sy})`;
   /* reflejo en el cemento: la misma figura dada vuelta, que se aleja cuando salta */
   if(!AR.multi){
     e.refl.parentNode.style.transform = `translate(-50%,0) translate(${dx}px,${hop - dy}px) scale(${e.flipAp * sx},${-sy})`;
@@ -2388,7 +2458,8 @@ function pintarHud(){
     const fr = m.hp / m.max, hp = h.querySelector('.hp');
     hp.style.width = (fr * 100) + '%';
     hp.style.background = fr > .5 ? '#3DDC6E' : (fr > .2 ? '#F7B731' : '#F0463C');
-    h.querySelector('.ar-num').textContent = m.ocultoPS ? '' : `PS ${Math.max(0, Math.round(m.hp))}/${m.max}`;   // los líderes: sólo la barra, sin números (que no se note cuánta vida tienen)
+    const ps = Math.max(0, Math.round(m.hp));
+    h.querySelector('.ar-num').textContent = m.ocultoPS ? '' : (AR.multi ? `${ps}` : `PS ${ps}/${m.max}`);   // con varios los carteles son angostos: sólo los PS que quedan; los líderes: sólo la barra, sin números (que no se note cuánta vida tienen)
     h.querySelectorAll('.ar-bola').forEach((b, i) => {
       b.classList.toggle('muerta', !eq.mons[i].vivo);
       b.classList.toggle('activa', i === eq.idx);
@@ -3974,7 +4045,7 @@ function armarIncursion(d, pDe){
   const libres = ['al', 'r2', 'r3', 'r4', 'r5'];
   otros.forEach(j => { const l = libres.shift(); AR.lados.push(l); AR.bando[l] = 'A'; AR.espejo[l] = false; AR.porSlot[j.slot] = l; AR.slotDe[l] = j.slot; AR[l] = {mons:eq(j), idx:0, act:null, nombre:j.nombre}; });
   const pj = pDe(d.jefe.id), jefe = crearMon(pj, true, {f:d.jefe.f, c:'jefe' + d.jefe.id, s:!!d.jefe.s});
-  jefe.defX = (jefe.defX || 1) * 1.5;   // 26/11 Zeta: más defensa en incursión y dúo (x1,25 -> x1,5)
+  jefe.defX = (jefe.defX || 1) * 1.25;   // 02/12 tarde Zeta: un entrenador ganó con 1 solo Pokémon -> vuelve a x1,25 como el 25/11 (la vida queda 41/46/52) · 02/12 mañana: x1,1 // 02/12 Zeta: "las incursiones están muy fuertes, volver como antes" -> defensa x1,1 (antes: x1,25;: x1,6; x1,5 desde 26/11) (x1,5 -> x1,7 -> bajó un poco a x1,6) · 26/11: x1,25 -> x1,5 (incursión y dúo)
   jefe.atkMult = d.jefe.atk || 1; jefe.max = Math.round(jefe.max * d.jefe.vida); jefe.hp = jefe.max; jefe.jefe = true;
   AR.lados.push('riv'); AR.bando.riv = 'B'; AR.espejo.riv = false; AR.porSlot[d.jefe.slot] = 'riv'; AR.slotDe.riv = d.jefe.slot;
   AR.riv = {mons:[jefe], idx:0, act:null, nombre:pj.name};
@@ -4010,7 +4081,7 @@ async function luchar(mios, duelo){
   const estilo = elige(Object.keys(ESTILOS));
   AR = {
     yo:  {mons:duelo && !multi ? duelo.yo.equipo.map(x => crearMon(pDe(x.id), false, x)) : mios ? mios.map(p => crearMon(p)) : [], idx:0, act:null, nombre:window.__yoNombre || 'Vos'},
-    riv: {mons:rivJug ? rivJug.equipo.map((x, i) => crearMon(pDe(x.id), true, {f:x.f, c:x.c || ('RIV' + i), s:!!x.s, m:x.m, v:x.v, est:x.est})) : gim ? gim.equipo.map((x, i) => crearMon(pDe(x.id), true, {f:x.f, c:'GIM' + i, s:!!x.s, dif:x.dif, vida:x.vida, def:x.def, oculto:true})) : duelo && !multi ? duelo.rival.equipo.map(x => crearMon(pDe(x.id), true, x)) : rival.map(p => crearMon(p, true)), idx:0, act:null, nombre:ent.nombre},
+    riv: {mons:rivJug ? rivJug.equipo.map((x, i) => crearMon(pDe(x.id), true, {f:x.f, c:x.c || ('RIV' + i), s:!!x.s, m:x.m, v:x.v, est:x.est, pb:x.pb})) : gim ? gim.equipo.map((x, i) => crearMon(pDe(x.id), true, {f:x.f, c:'GIM' + i, s:!!x.s, dif:x.dif, vida:x.vida, def:x.def, oculto:true})) : duelo && !multi ? duelo.rival.equipo.map(x => crearMon(pDe(x.id), true, x)) : rival.map(p => crearMon(p, true)), idx:0, act:null, nombre:ent.nombre},
     zoom:ZOOM_1V1, lados:['yo', 'riv'], bando:{yo:'A', riv:'B'}, espejo:{riv:true}, porSlot:{}, miSlot:null, multi:false, modo:'1v1', spawn:{yo:[.55, .35], riv:[-.55, -.2]},
     online:!!duelo, red:{ult:0, obj:{}},
     estilo:ESTILOS[estilo], proys:[], zonas:[], pend:[], hold:new Set(), keys:new Set(), joy:{x:0, y:0},
@@ -4096,7 +4167,10 @@ function terminarServidor(gane){
   const nombres = {roja:'Poké Ball', azul:'Súper Ball', ultra:'Ultra Ball', maestra:'Master Ball'};
   const vacio = {monedas:0, lineas:[], bolas:{}, bolasTxt:'', pts:0};
   terminarConReintento({gane, kos, vivos, tLucha: AR.tLucha}).then(res => {
-    if(!res.ok){ pintarFin(gane, vacio, [], 'Esta pelea no se pudo anotar.'); return; }
+    if(!res.ok){
+      const porQue = {pelea_muy_corta:'Fue demasiado rápida y no se pudo anotar.', pelea_imposible:'El resultado no coincide con la pelea y no se anotó.', sin_pelea:'El servidor no tenía esta pelea abierta y no se anotó.'};
+      pintarFin(gane, vacio, [], porQue[res.motivo] || `Esta pelea no se pudo anotar (${res.motivo}).`); return;
+    }
     const r = res.resultado;
     if(r.altar && window.__altarVuelta) Object.assign(window.__altarVuelta, {fin:true}, r.altar);   // 18/11: pelea previa del altar: se lo cuenta a la Aventura
     const pr = {monedas:r.monedas, lineas:r.lineas, bolas:r.bolas, pts:r.pts,
@@ -4104,9 +4178,10 @@ function terminarServidor(gane){
     const subidas = r.subidas.map(u => ({nombre:u.nombre, premio:textoPremioRango(RANGOS_MAESTRO[u.nivel].premio || {}) +
       (u.legendarias.length ? ' (' + u.legendarias.map(x => (DATA.find(d => d.id === x.id) || {}).name).join(', ') + ')' : '')}));
     cargarTopMaestro();
-    const med = r.medalla && !r.medalla.repetida ? `<img src="images/medallas/${r.medalla.id}.png" alt="" style="width:72px;height:72px;display:block;margin:6px auto;animation:medRebote .7s cubic-bezier(.2,1.6,.4,1)">🏅 ¡Ganaste la <b>${r.medalla.nombre}</b>! ${typeof premioTexto === 'function' ? premioTexto(r.medalla.premio) : ''}` : '';
+    const med = r.medalla && !r.medalla.repetida ? `<img src="images/medallas/${r.medalla.id}.png" alt="" style="width:72px;height:72px;display:block;margin:6px auto;animation:medRebote .7s cubic-bezier(.2,1.6,.4,1)">🏅 ¡Ganaste la <b>${r.medalla.nombre}</b>! ${typeof premioTexto === 'function' && r.medalla.premio ? premioTexto(r.medalla.premio) : ''}` : '';
     const liga = r.liga ? (r.liga.puesto ? `<br>🏆 <b>¡Reuniste las 19 medallas!</b> Clasificaste a la Liga de Jujuy: <b>puesto ${r.liga.puesto} de ${r.liga.cupos}</b>. Pronto se anuncia el campeonato.` : `<br>🏅 <b>¡Reuniste las 19 medallas!</b> Los ${r.liga.cupos} lugares de la Liga ya se llenaron, pero sos de los que lo lograron.`) : '';
-    pintarFin(gane, pr, subidas, [r.tope ? 'Ya peleaste un montón hoy: las peleas de acá a mañana no dan premio.' : '', med + liga].filter(Boolean).join('<br>'));
+    const torneo = r.torneo ? (r.torneo.puesto ? `<br>🏆 <b>¡Completaste los 10 líderes de la Liga!</b> Clasificaste a la eliminatoria del escenario: <b>puesto ${r.torneo.puesto} de ${r.torneo.cupos}</b>. Prestá atención al micrófono: te van a llamar.` : `<br>🏅 <b>¡Completaste los 10 líderes de la Liga!</b> Los ${r.torneo.cupos} lugares de la eliminatoria ya se llenaron, pero lo lograste.`) : '';
+    pintarFin(gane, pr, subidas, [r.tope ? 'Ya peleaste un montón hoy: las peleas de acá a mañana no dan premio.' : '', med + liga + torneo].filter(Boolean).join('<br>'));
     if(med){ updateCoins(); window.__ofrecerGuia = true; }
   }).catch(() => pintarFin(gane, vacio, [], 'Sin conexión: esta pelea no se anotó.'));
 }
@@ -4214,7 +4289,9 @@ function abrirDueloRapido(info){ if(puedeDueloRapido()) abrirArenaBase(info); }
 function abrirIncursionArena(inc){ return abrirArenaBase(null, inc); }
 /* Guardián de la mina (Aventura de a dos): es una incursión de exactamente 2, los del dúo */
 window.abrirGuardianDuo = jefe => abrirArenaBase(null, {legendario: jefe, duo: true});
+let incDeDuo = false;   // el Guardián del dúo usa la misma arena que la incursión, pero no reinicia al salir
 function abrirArenaBase(rapido, inc){
+  incDeDuo = !!(inc && inc.duo);
   const ov = $('arenaOverlay');
   const mios = kantoMios().concat(especialesMios());   // las especiales (Mewtwo Acorazado) pelean aparte
   if(mios.length < EQUIPO_MIN){
@@ -4231,7 +4308,10 @@ function abrirArenaBase(rapido, inc){
   let fav = cargarFav();
   let sel = fav.filter(id => mios_ids.has(id));            // el equipo arranca con tus favoritos
   sincFavServidor(fav.filter(id => mios_ids.has(id)), true);   // los que ya tenían favoritos de antes se anotan en el servidor la primera vez
-  if(!sel.length) sel = orden.slice(0, EQUIPO_MAX).map(p => p.id);
+  /* 29/11 Zeta: las peleas son siempre 6 contra 6. Si faltan, se completa con los más fuertes (quien tiene menos de 6, lleva todos) */
+  const NEC = Math.min(EQUIPO_MAX, orden.length);
+  const completar = () => { for(const p of orden){ if(sel.length >= NEC) break; if(!sel.includes(p.id)) sel.push(p.id); } };
+  sel = sel.slice(0, EQUIPO_MAX); completar();
   let q = '', aviso = '';
   const root = $('arRoot');
 
@@ -4253,8 +4333,8 @@ function abrirArenaBase(rapido, inc){
   };
   const actualizarPie = () => {
     $('arPickN').textContent = `${sel.length} de ${EQUIPO_MAX}`;
-    $('arPickGo').disabled = sel.length < EQUIPO_MIN;
-    const bd = $('arPickDuelo'); if(bd) bd.disabled = sel.length < EQUIPO_MIN;
+    $('arPickGo').disabled = sel.length < NEC;
+    const bd = $('arPickDuelo'); if(bd) bd.disabled = sel.length < NEC;
     const av = $('arFavInfo'); av.textContent = aviso; av.hidden = !aviso;
   };
   const alternarFav = id => {
@@ -4287,7 +4367,7 @@ function abrirArenaBase(rapido, inc){
   const pintar = () => {
     root.innerHTML = `<div class="ar-pick">
       <h2>${inc ? `⚔️ Incursión contra ${(DATA.find(x => x.id === inc.legendario) || {}).name || 'el legendario'}` : rapido ? `⚔️ Duelo contra ${rapido.rival.replace(/[<>&"]/g, '')}` : 'Arena Pokémon · Kanto, Johto, Hoenn, Sinnoh, Teselia y Kalos'}</h2>
-      <p>${rapido ? `Elegí tu equipo (${EQUIPO_MIN} a ${EQUIPO_MAX}) antes de que se acabe el tiempo: si se acaba, pelea el que tenés marcado.` : `Elegí tu equipo: de ${EQUIPO_MIN} a ${EQUIPO_MAX}. Sale primero el que marcaste con el 1. Pelea tu ejemplar de mayor nivel (<i class="nv">NV</i>).`}</p>
+      <p>${rapido ? `Elegí tus ${NEC} Pokémon antes de que se acabe el tiempo: si se acaba, pelea el que tenés marcado.` : `Elegí tu equipo de ${NEC}: para cambiar uno, tocalo y elegí otro. Sale primero el que marcaste con el 1. Pelea tu ejemplar de mayor nivel (<i class="nv">NV</i>).`}</p>
       <div class="ar-busca"><input id="arBuscar" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="🔎 Buscar" aria-label="Buscar Pokémon"></div>
       <div class="ar-favaviso" id="arFavInfo" hidden></div>
       <div class="ar-grid" id="arGrid"></div>
@@ -4308,7 +4388,7 @@ function abrirArenaBase(rapido, inc){
   let relojRapido = 0;
   const confirmarRapido = () => {
     clearInterval(relojRapido);
-    for(const p of orden){ if(sel.length >= EQUIPO_MIN) break; if(!sel.includes(p.id)) sel.push(p.id); }   // si le faltaron, completa con los más fuertes
+    completar();   // si le faltaron, completa con los más fuertes
     esperarRapido(rapido, sel.slice(0, EQUIPO_MAX));
   };
   pintar();
@@ -5081,13 +5161,14 @@ function cerrarArena(){
   verParar();
   window.__arenaCerroEn = Date.now();   // 18/11: ver botonIncursion (el toque que cierra no debe caer en el botón de la Aventura que queda debajo)
   if(AR && AR.online && AR.fase !== 'fin') enviarSala({t:'salir'});
+  const salioDeIncursion = !!(AR && AR.raid && !incDeDuo);
   cerrarSala();
   limpiar();
   $('arenaOverlay').classList.remove('show');
   $('arRoot').innerHTML = '';
   if(typeof updateBarras === 'function') updateBarras();
   window.__retoArena = null;
-  try{ if(typeof diagArena === 'function') diagArena('cierra'); }catch(e){}
+  if(salioDeIncursion && typeof recargarTrasIncursion === 'function') recargarTrasIncursion();   // 29/11 Zeta: el juego se reinicia al salir
   setTimeout(() => { try{ const o = $('arenaOverlay'); if(window.Musica && Musica.liberar && !(o && o.classList.contains('show'))) Musica.liberar(['batalla', 'equipo', 'incursion']); }catch(e){} }, 2500);   // 24/11: suelta las grabaciones de pelea
   if(window.__retoVolver){ window.__retoVolver = false; if(typeof abrirAventura === 'function') abrirAventura(); if(window.__altarVuelta && window.__altarVuelta.fin && typeof altarDeVuelta === 'function') setTimeout(altarDeVuelta, 400); if(window.__ofrecerGuia){ window.__ofrecerGuia = false; setTimeout(() => { if(typeof ofrecerGuiaProximo === 'function') ofrecerGuiaProximo(); }, 1200); } }   // después del gimnasio, de vuelta a la Aventura
 }

@@ -9,6 +9,11 @@
    este archivo se ejecuta. */
 
 const TOKEN_KEY = 'album-kanto-token';
+/* 29/11 Zeta: al salir de una incursión el juego se recarga (queda lento). La marca vive sólo en esta pestaña y sirve una vez. */
+const REINICIO_KEY = 'rz-tras-incursion';
+const VUELVE_DE_INCURSION = (() => { try{ const d = JSON.parse(sessionStorage.getItem(REINICIO_KEY) || 'null'); sessionStorage.removeItem(REINICIO_KEY);
+  return d && Date.now() - d.t < 120000 ? d : null; }catch(e){ return null; } })();
+let pedidosEnCurso = 0;   // antes de recargar se espera a que terminen (el premio ya guardado)
 /* El juego se mudó a entrenadoresrz.com. El link viejo (github.io) queda de PUENTE: el álbum de
    cada chico está guardado en su navegador bajo esa dirección, así que ahí se sube al servidor y
    después se lo pasa al sitio nuevo con su sesión en el link (#pase=...). */
@@ -61,9 +66,10 @@ const enCurso = new Set();           // jugadas esperando respuesta (evita el do
 const POR_ID_C = Object.fromEntries(DATA.map(p => [p.id, p]));
 const aPull = x => ({p: POR_ID_C[x.id], isNew: x.isNew});
 /* jugadas que pueden cambiar las figuritas: sólo ésas vuelven a dibujar el álbum entero */
-const CAMBIAN_ALBUM = new Set(['sobre', 'canje', 'evolucionar', 'subirFuerza', 'mejorarStat', 'reiniciarMejoras', 'cambiarAtaques', 'ejemplarFavorito', 'tirar', 'arenaTerminar', 'calendarioCobrar', 'invitaPremio', 'duoPremio']);
+const CAMBIAN_ALBUM = new Set(['sobre', 'canje', 'evolucionar', 'subirFuerza', 'mejorarStat', 'reiniciarMejoras', 'cambiarAtaques', 'ejemplarFavorito', 'piedraComprar', 'piedraUsar', 'megaComprar', 'megaEvolucionar', 'tirar', 'arenaTerminar', 'calendarioCobrar', 'invitaPremio', 'duoPremio']);
 
 const MENSAJES = {
+  montado: 'Bajate de la montura para pescar.', sin_cana: 'Primero comprá una caña en la Tienda 🛒 y elegila en la Mochila 🎒.', encuentro_abierto: 'Primero terminá con el Pokémon que tenés enfrente.', fuera_de_zona: 'Eso se pesca en la Bahía de Pesca.', lugar_invalido: 'Pescá desde el muelle, la playa o un bote.', agua_lejos: 'Mirá hacia el agua, más cerca.', sin_pesca: 'No habías tirado la línea.', canas_llenas: 'Ya tenés muchas cañas: usá o descartá alguna.',
   lejos_del_lider: 'Para desafiar al gimnasio tenés que estar al lado del líder.', falta_medalla_previa: 'Primero tenés que ganarle al líder anterior: los gimnasios van en orden.', ya_ganado: 'A ese líder ya le ganaste: seguí con el siguiente.', faltan_requisitos: 'Todavía no cumplís lo que pide ese líder para pelear.', todavia_no: 'Todavía no completaste esa misión.',
   sin_habilitar: 'Primero habilitá a ese Pokémon como compañero', ya_habilitado: 'Ese Pokémon ya está habilitado de compañero', no_puede_ser_companero: 'Ese Pokémon no puede ser compañero (no queda bien en el mapa)', se_consigue_canjeando: 'Esa pokébola se consigue cambiando las de abajo', sin_bolas: 'No te alcanzan las pokébolas para ese cambio', canje_invalido: 'Ese cambio no existe',
   sin_monedas: 'No te alcanzan las monedas.',
@@ -73,6 +79,7 @@ const MENSAJES = {
   especial_sin_cambio: 'Los ataques de las figuritas especiales no se cambian.',
   slots_invalidos: 'Elegí qué ataque cambiar.',
   sin_diamantes: 'No te alcanzan los diamantes.',
+  sin_piedras: 'No te alcanzan las piedras de ese tipo.', piedra_nivel: 'Sólo con nivel 100.', piedra_maximo: 'Esa copia ya está al máximo.', piedra_otro_tipo: 'Esa piedra es de otro tipo.', sin_megapiedra: 'No tenés esa megapiedra.', mega_nivel: 'Sólo con nivel 100.', mega_ya_tenes: 'Ya tenés esa mega.', mega_activa: 'Ese Pokémon ya está mega evolucionado.', mega_temporal: 'No se puede en una mega temporal.', con_piedras: 'Esa copia tiene piedras usadas: no se puede gastar ni regalar.',
   sin_repetidas: 'Necesitás tener copias repetidas para elegir.',
   especial_sin_repetidas: 'Las figuritas especiales son una sola.',
   ya_la_tenes: 'Ya tenés esa montura.',
@@ -120,6 +127,7 @@ window.addEventListener('online', () => conectar());
 
 /* ---------------- pedidos al servidor ---------------- */
 function api(ruta, datos){
+  pedidosEnCurso++;
   return fetch(SERVIDOR_URL + ruta, {
     method: 'POST',
     headers: {'Content-Type': 'text/plain;charset=UTF-8'},
@@ -130,8 +138,46 @@ function api(ruta, datos){
     if(document.getElementById('offlineOverlay').classList.contains('show')) sinConexion(false);
     if(res && res.motivo === 'sin_sesion' && ruta !== '/registrar') perderSesion(res.otra);
     return res || {ok: false, motivo: 'error_servidor'};
-  }, err => { sinConexion(true); throw err; });
+  }, err => { sinConexion(true); throw err; }).finally(() => { pedidosEnCurso--; });
 }
+function enviarDiag(d){ if(servidorListo) api('/diag', {d}).catch(() => {}); }
+function recargarTrasIncursion(){
+  const antes = typeof diagAntes === 'number' ? diagAntes : null;
+  const sinRecargar = () => { document.getElementById('reinicio').hidden = true; if(typeof diagMedirDespues === 'function') diagMedirDespues(antes, false); };
+  if(!MODO_SERVIDOR || !servidorListo || sesionTomada || !navigator.onLine) return;
+  document.getElementById('reinicio').hidden = false;
+  try{ advGuardarPos(); }catch(e){}
+  const t0 = Date.now();
+  const seguir = () => {
+    if(pedidosEnCurso > 0 && Date.now() - t0 < 6000) return setTimeout(seguir, 200);
+    /* sólo se recarga si hay señal de verdad: si no, el jugador sigue donde estaba */
+    const ctl = new AbortController(), tope = setTimeout(() => ctl.abort(), 5000);
+    fetch('version.json?r=' + t0, {cache: 'no-store', signal: ctl.signal}).then(r => {
+      clearTimeout(tope);
+      if(!r.ok) return sinRecargar();
+      sessionStorage.setItem(REINICIO_KEY, JSON.stringify({t: Date.now(), antes}));
+      location.reload();
+    }).catch(() => { clearTimeout(tope); sinRecargar(); });
+  };
+  setTimeout(seguir, 500);   // deja salir el aviso a la sala y lo que quede pendiente
+}
+/* la vuelta (30/11 Zeta: "una sola recarga y volver al mapa"): detrás del negro se entra a la Aventura y, apenas está dibujada, se destapa sola, sin botón.
+   El sonido vuelve con el primer toque (musica.js) y ese mismo toque recupera la pantalla completa. */
+document.addEventListener('DOMContentLoaded', () => {
+  const caja = document.getElementById('reinicio');
+  if(!VUELVE_DE_INCURSION){ caja.hidden = true; return; }
+  caja.hidden = false;
+  document.getElementById('portadaEntrar').click();
+  const t0 = Date.now(), car = document.getElementById('advCargando');
+  const mirar = () => {
+    const listoTodo = servidorListo && typeof advDibujado !== 'undefined' && advDibujado && car.hidden;
+    if(!listoTodo && Date.now() - t0 < 15000) return setTimeout(mirar, 150);
+    caja.hidden = true;
+    document.addEventListener('pointerup', () => { try{ const el = document.documentElement; if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {}); }catch(e){} }, {once: true, capture: true});
+    if(typeof diagMedirDespues === 'function') diagMedirDespues(VUELVE_DE_INCURSION.antes, true);
+  };
+  setTimeout(mirar, 300);
+});
 function accionServidor(accion, args){
   return api('/accion', {accion, args}).then(res => {
     if(res.progreso) aplicarProgreso(res.progreso, CAMBIAN_ALBUM.has(accion));
@@ -185,10 +231,15 @@ function aplicarProgreso(P, conAlbum = true){
   advTomados.clear();
   (P.tomados || []).forEach(k => advTomados.add(k));
   especiales = P.especiales || {};
+  Object.keys(especiales).forEach(id => { const e = especiales[id]; if(e && e.temp && e.temp <= Date.now()) delete especiales[id]; });
+  megapiedras = P.megapiedras || {};
+  { const antes = piedras; piedras = P.piedras || {};
+    if(servidorListo && piedrasVisibles()) Object.keys(piedras).forEach(t => { if(piedras[t] > (antes[t] || 0)) setTimeout(() => avisoServidor('', '💠 ¡Ganaste una piedra de ' + TYPE_LABEL[t] + '!'), 400); }); }
   /* completó las 1025 en esta sesión: el servidor entrega el premio del álbum (una vez; si ya lo cobró no hace nada) */
   if(servidorListo && !premioAlbumPedido && Object.keys(state).every(id => state[id].got)){ premioAlbumPedido = true; setTimeout(cobrarRegalosServidor, 3000); }
   eventosServidor = P.eventos || {};
   diamantes = P.diamantes || 0; monturas = P.monturas || {}; montura = P.montura || null;
+  canas = Array.isArray(P.canas) ? P.canas : []; canaSel = Number.isInteger(P.canaSel) ? P.canaSel : null;
   companeroHabs = (P.companero && P.companero.hab) || {}; companero = (P.companero && P.companero.id) || null;
   npcRegalos = P.npc || {};
   if(typeof actualizarBotonMontura === 'function') actualizarBotonMontura();
@@ -236,8 +287,10 @@ function listo(progreso, tienePin, avatar){
   cobrarRegalosServidor();
   sincronizarCodigos();
   pedirAvatarSiFalta(() => { if(!tienePinCuenta) ofrecerPin(); }, avatar === undefined ? null : avatar);
-  setTimeout(() => mostrarNovedades(0), 2500);
-  calAlEntrar();
+  if(!VUELVE_DE_INCURSION){   // volviendo de una incursión no se repiten los carteles de entrada
+    setTimeout(() => mostrarNovedades(0), 2500);
+    calAlEntrar();
+  }
 }
 
 /* Subir UNA vez el álbum que el chico tenía en este navegador (el servidor no deja hacerlo dos
@@ -611,6 +664,7 @@ function monturaComprarServidor(clave){
 }
 function monturaElegirServidor(clave){
   if(!puedeJugar('montura')) return;
+  if(clave && typeof monturaProhibidaAca === 'function' && monturaProhibidaAca(clave)) return advMensaje('🎣 En la Bahía de Pesca sólo se pueden usar monturas de agua (Lapras y Gyarados), y sólo para llegar al muelle o a la orilla.');
   accionServidor('monturaElegir', {id: clave}).then(res => {
     if(!res.ok) return avisoServidor(res.motivo);
     if(clave) try{ localStorage.setItem('album-montura-ultima', clave); }catch(e){}
@@ -772,6 +826,10 @@ function guiaLiga(){
   b.onclick = guiaLiga;
   setInterval(() => { g.hidden = !servidorListo; b.classList.toggle('activo', !!advGuiaObj); }, 600);   // se muestra con el servidor y se ilumina mientras hay flecha
 })();
+/* Durante la Liga del Fest (modo torneo) el servidor manda e.torneo.lista: SÓLO esos líderes, en ese orden. Sin torneo: los 19 de siempre. */
+function ordenMedallas(e){
+  return e && e.torneo ? e.torneo.lista.map(id => MEDALLAS.find(m => m.id === id)).filter(Boolean) : MEDALLAS;
+}
 /* Qué viene ahora en la historia (capítulo 1 y después los gimnasios EN ORDEN); null si no hay un lugar al que ir todavía */
 function proximoObjetivo(e){
   if(!e) return null;
@@ -781,7 +839,7 @@ function proximoObjetivo(e){
     if(hecho) return {x: GUARDIAN.x, y: GUARDIAN.y, texto: e.paso === 0 ? 'hablar con el <b>Guardián de la Liga</b> (Plaza Belgrano)' : 'volver con el <b>Guardián de la Liga</b> (Plaza Belgrano)'};
     return e.paso === 3 ? objDe(g1) : null;
   }
-  const sig = MEDALLAS.find(m => !e.medallas.includes(m.id));
+  const sig = ordenMedallas(e).find(m => !e.medallas.includes(m.id));
   return sig ? objDe(sig) : null;
 }
 function ofrecerGuiaProximo(){
@@ -792,18 +850,21 @@ function ofrecerGuiaProximo(){
   });
 }
 function desafioGimnasio(reto){
-  const idx = MEDALLAS.findIndex(m => m.id === reto), g = MEDALLAS[idx], prev = MEDALLAS[idx - 1];
+  const idx = MEDALLAS.findIndex(m => m.id === reto), g = MEDALLAS[idx];
   return n => {
     cargarHistoria(reto).then(e => {   // siempre con lo último del servidor (por si ganaste uno hace un momento)
+      const ord = ordenMedallas(e), pos = ord.findIndex(m => m.id === reto), prev = pos > 0 ? ord[pos - 1] : null;
+      if(e && e.torneo && pos < 0)   // Liga del Fest: sólo pelean los 10 líderes de la lista
+        return charla(n.nombre, `Hoy, en el <b>Pachamanga Fest</b>, sólo pelean los <b>${ord.length} líderes de la Liga</b>. Yo descanso: volvé mañana a desafiarme.`, [{t: 'Entendido'}]);
       const ya = !!(e && e.medallas.includes(reto));
       if(ya){   // Zeta 14/11: a un líder que ya te ganó no se lo vuelve a pelear: se sigue con el siguiente
-        const sig = MEDALLAS.find(m => !e.medallas.includes(m.id));
+        const sig = ord.find(m => !e.medallas.includes(m.id));
         return charla(n.nombre, `Ya me ganaste y tenés la <b>${g.nombre}</b> ${g.emoji}. Conmigo ya no hay más pelea.<br><br>` +
-          (sig ? `Tu próximo desafío: ${objDe(sig).texto}.` : '¡Ya les ganaste a todos los líderes de Jujuy! 🏆'),
+          (sig ? `Tu próximo desafío: ${objDe(sig).texto}.` : (e.torneo ? '¡Ya les ganaste a los 10 líderes de la Liga! Pendiente de la eliminatoria en el escenario. 🏆' : '¡Ya les ganaste a todos los líderes de Jujuy! 🏆')),
           sig ? [{t: '🧭 Guiame al siguiente', fn: () => guiarA(objDe(sig))}, {t: 'Entendido', sec: true}] : null);
       }
       if(prev && e && !ya && !e.medallas.includes(prev.id)){   // los gimnasios van EN ORDEN (el servidor también lo exige)
-        const falta = MEDALLAS.find(m => !e.medallas.includes(m.id)) || prev;   // el PRIMERO que todavía no ganaste (si estás en el 5 y te falta el 2, te manda al 2)
+        const falta = ord.find(m => !e.medallas.includes(m.id)) || prev;   // el PRIMERO que todavía no ganaste (si estás en el 5 y te falta el 2, te manda al 2)
         return charla(n.nombre, `Todavía no estás listo para enfrentarme. Primero tenés que ganarle a ${objDe(falta).texto}.`,
           [{t: '🧭 Guiame hasta él', fn: () => guiarA(objDe(falta))}, {t: 'Entendido', sec: true}]);
       }
@@ -832,6 +893,7 @@ function pintarMisiones(){
   document.getElementById('advMisHistoria').innerHTML = '<div class="adv-mis-paso">' + (p ? `<b>Capítulo 1 · Paso ${e.paso + 1} de ${CAP1.length}</b><br>` +
     (e.paso === 0 ? 'Buscá al <b>Guardián de la Liga</b> en la <b>Plaza Belgrano</b> (Valles, San Salvador) y hablale.' :
       p.meta + (p.n ? ` · vas <b>${Math.min(e.cnt, p.n)} de ${p.n}</b>` : '') + (e.paso < 3 || e.medallas.includes('g1') ? '. Después volvé con el Guardián de la Liga en la Plaza Belgrano.' : '.'))
+    : e.torneo ? `🎄 <b>${e.torneo.nombre}</b><br>Ganale a los <b>${e.torneo.lista.length} líderes</b> en orden. Los primeros <b>${e.torneo.cupos}</b> en completarlos clasifican a la eliminatoria del escenario. Tus medallas de siempre te esperan cuando termine el evento.`
     : '<b>Capítulo 1 completo</b> 🎉<br>Ya podés ir por los gimnasios de todo Jujuy: tus medallas están acá abajo.') + '</div>';
   const ob = proximoObjetivo(e);
   if(ob){
@@ -840,7 +902,7 @@ function pintarMisiones(){
     document.getElementById('advMisHistoria').insertAdjacentHTML('beforeend', `<div class="adv-mis-paso" style="margin-top:8px">📍 <b>Próximo objetivo:</b> ${ob.texto}.${reqTxt}<br><button type="button" class="adv-liga-btn" id="advMisGuia" style="margin:8px 0 0">${act ? '❌ Quitar flecha' : '🧭 Guiarme con una flecha'}</button></div>`);
     document.getElementById('advMisGuia').onclick = () => { if(act) advGuiaObj = null; else { guiarA(ob); document.getElementById('advLigaGuiaPanel').hidden = true; } pintarMisiones(); };
   }
-  document.getElementById('advMisMedallas').innerHTML = `<div style="width:100%;text-align:center;font-size:12px;margin-bottom:2px">🏅 Medallas: <b>${e.medallas.length} de ${MEDALLAS.length}</b></div>` + MEDALLAS.map(m => `<span class="adv-mis-medalla${e.medallas.includes(m.id) ? ' on' : ''}" title="${m.nombre} · ${m.lider} · ${m.lugar}"><img src="images/medallas/${m.id}.png" alt="${m.nombre}${e.medallas.includes(m.id) ? '' : ' (todavía no)'}"></span>`).join('');
+  document.getElementById('advMisMedallas').innerHTML = `<div style="width:100%;text-align:center;font-size:12px;margin-bottom:2px">🏅 Medallas${e.torneo ? ' de la Liga' : ''}: <b>${e.medallas.length} de ${ordenMedallas(e).length}</b></div>` + ordenMedallas(e).map(m => `<span class="adv-mis-medalla${e.medallas.includes(m.id) ? ' on' : ''}" title="${m.nombre} · ${m.lider} · ${m.lugar}"><img src="images/medallas/${m.id}.png" alt="${m.nombre}${e.medallas.includes(m.id) ? '' : ' (todavía no)'}"></span>`).join('');
   const L = document.getElementById('advMisLista'); L.innerHTML = '';
   e.dia.ms.forEach((m, i) => {
     const f = document.createElement('div'); f.className = 'adv-mis-fila';
@@ -893,7 +955,7 @@ function pintarCarrera(){
   caja.textContent = '';
   const nota = t => { const n = document.createElement('div'); n.className = 'nota'; n.textContent = t; caja.appendChild(n); };
   if(!d) return nota('Cargando…');
-  const lista = d.todos || d.carrera || [], tot = d.total || 19, cupos = d.cupos || 10;
+  const lista = d.todos || d.carrera || [], tot = d.total || 19, cupos = d.cupos || 10, ord = d.orden ? d.orden.map(id => MEDALLAS.find(m => m.id === id)).filter(Boolean) : MEDALLAS;
   if(!lista.length) return nota('Todavía nadie ganó una medalla.');
   const yo = (typeof jugador === 'string' ? jugador : '').toLowerCase();
   lista.forEach(f => {
@@ -901,8 +963,8 @@ function pintarCarrera(){
     row.className = 'fila' + (yo && f.nombre.toLowerCase() === yo ? ' yo' : '');
     row.innerHTML = '<span class="pto">' + Number(f.puesto) + '</span><span class="nom"><b></b><small></small></span><span class="cant">🏅 ' + Number(f.medallas) + '<small>/' + tot + '</small></span>';
     row.querySelector('b').textContent = f.nombre;
-    const m = MEDALLAS[f.medallas];
-    row.querySelector('.nom small').textContent = f.clasificado ? 'Clasificado a la Liga ✅' : m ? 'Va por ' + m.lider + ' · ' + m.lugar : '';
+    const m = ord[f.medallas];
+    row.querySelector('.nom small').textContent = f.clasificado ? (d.orden ? 'Clasificado a la eliminatoria ✅' : 'Clasificado a la Liga ✅') : m ? 'Va por ' + m.lider + ' · ' + m.lugar : '';
     caja.appendChild(row);
   });
   if(yo && !lista.some(f => f.nombre.toLowerCase() === yo)) nota('Todavía no estás en la lista: ganá tu primera medalla.');
@@ -916,7 +978,7 @@ function pintarLiga(){
   const cupos = (d && d.cupos) || 10, lista = (d && d.clasificados) || [];
   const yo = (typeof jugador === 'string' ? jugador : '').toLowerCase();
   document.getElementById('advLigaCont').textContent = d ? `(${lista.length}/${cupos})` : '';
-  document.getElementById('advLigaSub').textContent = !d ? 'Cargando…' : lista.length >= cupos ? '¡Ya están los 10 clasificados! Pronto se anuncia el campeonato.' : `Los primeros ${cupos} en reunir las 19 medallas. Faltan ${cupos - lista.length}.`;
+  document.getElementById('advLigaSub').textContent = !d ? 'Cargando…' : lista.length >= cupos ? (d.orden ? `¡Ya están los ${cupos} clasificados! Se los llama por micrófono al escenario.` : '¡Ya están los 10 clasificados! Pronto se anuncia el campeonato.') : `Los primeros ${cupos} en reunir ${d.orden ? 'las ' + d.total + ' medallas de la Liga del Fest' : 'las 19 medallas'}. Faltan ${cupos - lista.length}.`;
   ol.innerHTML = '';
   for(let i = 1; i <= cupos; i++){
     const c = lista.find(x => x.puesto === i), li = document.createElement('li');
@@ -927,7 +989,7 @@ function pintarLiga(){
 }
 function cargarLiga(){
   if(!servidorListo || typeof SERVIDOR_URL === 'undefined') return Promise.resolve(null);
-  return fetch(SERVIDOR_URL + '/liga', {cache: 'no-store'}).then(r => r.json()).then(d => { if(d && d.ok){ LIGA.datos = d; pintarLiga(); } return d; }).catch(() => null);
+  return fetch(SERVIDOR_URL + '/liga', {cache: 'no-store'}).then(r => r.json()).then(d => { if(d && d.ok){ LIGA.datos = d.torneo && d.torneo.activo ? Object.assign({}, d, d.torneo, {ok: true}) : d; pintarLiga(); } return d; }).catch(() => null);
 }
 function abrirLiga(){
   document.getElementById('advLigaPanel').hidden = false;
@@ -1565,8 +1627,8 @@ function mundoPoner(o, ahora, saltar){
   const v = MUNDO.otros[o.id];
   // cambió de mapa o pegó un salto grande (Centro Pokémon, cueva): aparece directo, sin deslizarse
   if(!v || saltar || v.m !== o.m || Math.abs(v.x - o.x) + Math.abs(v.y - o.y) > 64)
-    MUNDO.otros[o.id] = {n: o.n, av: o.av, em: o.em || null, rg: o.rg || 0, mo: o.mo || null, co: o.co || null, npc: o.npc || null, m: o.m, x: o.x, y: o.y, tx: o.x, ty: o.y, d: o.d, visto: ahora};
-  else Object.assign(v, {n: o.n, av: o.av, em: o.em || null, rg: o.rg || 0, mo: o.mo || null, co: o.co || null, npc: o.npc || null, tx: o.x, ty: o.y, d: o.d, visto: ahora});
+    MUNDO.otros[o.id] = {n: o.n, av: o.av, em: o.em || null, rg: o.rg || 0, mo: o.mo || null, co: o.co || null, npc: o.npc || null, b: o.b || 0, f: o.f || null, m: o.m, x: o.x, y: o.y, tx: o.x, ty: o.y, d: o.d, visto: ahora};
+  else Object.assign(v, {n: o.n, av: o.av, em: o.em || null, rg: o.rg || 0, mo: o.mo || null, co: o.co || null, npc: o.npc || null, b: o.b || 0, f: o.f || null, tx: o.x, ty: o.y, d: o.d, visto: ahora});
 }
 /* Se llama en cada cuadro desde advRender, antes de dibujar al propio jugador (que queda arriba). */
 function dibujarOtros(ctx, camX, camY, vw, vh, escala){
@@ -1575,7 +1637,7 @@ function dibujarOtros(ctx, camX, camY, vw, vh, escala){
   botsMover(ahora, false);
   falsosMover(ahora);
   if(ws && ws.readyState === 1 && ahora - MUNDO.ultimoEnvio > 200){
-    const msg = JSON.stringify({k: 'p', m: advMapa, x: Math.round(advPx), y: Math.round(advPy), d: advDir, p: advPaso, mo: montura || null, c: (companero && companeroHabs[companero]) ? companero : null});
+    const msg = JSON.stringify(Object.assign({k: 'p', m: advMapa, x: Math.round(advPx), y: Math.round(advPy), d: advDir, p: advPaso, mo: montura || null, c: (companero && companeroHabs[companero]) ? companero : null}, pescaParaEnviar()));
     if(msg !== MUNDO.ultimo || ahora - MUNDO.ultimoEnvio > 20000){
       try{ ws.send(msg); }catch(e){}
       MUNDO.ultimo = msg; MUNDO.ultimoEnvio = ahora;
@@ -1596,7 +1658,11 @@ function dibujarOtros(ctx, camX, camY, vw, vh, escala){
     o.x += dx * .2; o.y += dy * .2;   // se desliza hacia la última posición que llegó
     const sx = o.x - camX, sy = o.y - camY;
     if(sx < -24 || sy < -32 || sx > vw + 8 || sy > vh + 8) continue;
-    if(!(o.mo && dibujarMontadoOtro(ctx, sx, sy, o, camina))) dibujarEntrenador(ctx, sx, sy, o.d, camina ? Math.floor(ahora / 140) % 4 : 0, o.av);
+    if(o.b && !o.mo){   // en el bote de la Bahía de Pesca
+      const mece = Math.sin(Date.now() / 420 + (o.n || '').length) * .7;   // se mece; va sentado: no camina
+      dibujarBote(ctx, sx, sy + 3 + mece, 'atras'); dibujarEntrenador(ctx, sx, sy - 3 + mece, o.d, 0, o.av); dibujarBote(ctx, sx, sy + 3 + mece, 'frente');
+    } else if(!(o.mo && dibujarMontadoOtro(ctx, sx, sy, o, camina))) dibujarEntrenador(ctx, sx, sy, o.d, camina ? Math.floor(ahora / 140) % 4 : 0, o.av);
+    if(o.f && o.m === 'overworld') pescaLineaDibujo(ctx, Date.now(), sx, sy, o.d, o.f[0] * ADV_PX + 8 - camX, o.f[1] * ADV_PX + 9 - camY, o.f[2] === 1, (Date.now() + (o.n || '').length * 377) / 1000);   // lo que pesca el otro: línea, boya y "!" cuando pica
     /* el compañero del otro jugador: va atrás suyo a la misma distancia que el mío, sin correr los cálculos del rastro (le alcanza con seguirlo con correa) */
     if(o.co && !o.mo && typeof companeroSpriteDe === 'function'){
       const v = {abajo: [0, 1], arriba: [0, -1], izq: [-1, 0], der: [1, 0]}[o.d] || [0, 1], dist = Math.round(10 + alturaMundoPoke(o.co) * .75);
@@ -1853,3 +1919,262 @@ function sincronizarNombres(lista, escala){
     el.style.top  = Math.round((o.py - 3) * escala) + 'px';
   });
 }
+
+/* ====================== PESCA (02/12 Zeta) ======================
+   Bahía de Pesca (abajo a la izquierda del mapa): lago, muelle en T, botes. Cañas de la Tienda, elegidas en la Mochila.
+   Todo lo que vale (qué pica, desgaste, premios) lo decide el servidor (juego.js); acá sólo se muestra y se piden las jugadas:
+   `pescar` (tira la línea y devuelve cuánto se espera) y `pescaRecoger` (hay que tirar de la caña cuando pica).
+   Liberada para todos el 02/12. */
+const pescaVisible = () => MODO_SERVIDOR;   // 02/12 Zeta: liberada para todos
+const PESCA_ZONA_C = {x0: 4, y0: 239, x1: 53, y1: 295};
+const enZonaPescaTile = (x, y) => advMapa === 'overworld' && x >= PESCA_ZONA_C.x0 && x <= PESCA_ZONA_C.x1 && y >= PESCA_ZONA_C.y0 && y <= PESCA_ZONA_C.y1;
+/* igual que CANAS en juego.js (el que vale es el del servidor) */
+const CANAS_C = {
+  comun:      {nombre: 'Caña de bambú',     precio: 1500,  resiste: 60,  color: '#B5894B', pesca: 'Casi sin comunes: poco comunes y raros, con suerte un épico. Acá se consiguen, y no en otro lado, Greninja, Milotic, Kingdra, Wailord, Manaphy, Gyarados, Lapras y sus evoluciones de antes (Magikarp, Feebas, Froakie…).'},
+  rara:       {nombre: 'Caña reforzada',    precio: 8000,  resiste: 90,  color: '#3F8FD8', pesca: 'Poco comunes, raros y épicos; muy de vez en cuando un legendario. Más monedas.'},
+  epica:      {nombre: 'Caña de carbono',   precio: 25000, resiste: 140, color: '#8E4FD6', pesca: 'Raros y épicos, y bastante chance de un legendario. Muchas monedas.'},
+  legendaria: {nombre: 'Caña del Maestro',  precioDiamantes: 200, resiste: 200, color: '#F2B31A', pesca: 'Épicos y legendarios. Puede dar diamantes 💎.'}
+};
+const PESCA_NIVELES_C = ['Orilla', 'Aguas medias', 'Aguas hondas', 'Abismo'];
+/* igual que pescaNivel en juego.js: distancia a la playa o al muelle (0 orilla ≤3 · 1 medias 4-7 · 2 hondas 8-11 · 3 abismo ≥12) */
+function pescaNivelC(x, y){
+  let d = 99;
+  for(let dy = -12; dy <= 12; dy++) for(let dx = -12; dx <= 12; dx++){ const c = charEn(x + dx, y + dy); if(c === '-' || c === '=') d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy))); }
+  return d <= 3 ? 0 : d <= 7 ? 1 : d <= 11 ? 2 : 3;
+}
+let canas = [], canaSel = null, enBote = false;
+let pescaFase = 'libre', pescaLinea = null, pescaTimer = null, pescaChispas = [];
+const pescaPie = () => ({x: Math.floor((advPx + 8) / ADV_PX), y: Math.floor((advPy + 11) / ADV_PX)});
+const pescaDir = () => ({abajo: [0, 1], arriba: [0, -1], izq: [-1, 0], der: [1, 0]}[advDir] || [0, 1]);
+const pescaAviso = txt => avisoServidor('', txt);
+
+/* el casillero de agua donde cae la línea: primero hacia donde mira (3 a pie, 4 en bote); si ahí no hay agua (por ejemplo en el muelle, mirando a lo largo),
+   se toma el agua más cercana de cualquier lado y el entrenador se da vuelta hacia ella */
+function pescaObjetivo(){
+  const p = pescaPie(), alcance = enBote ? 4 : 3;
+  const probar = (vx, vy) => {
+    for(let i = 1; i <= alcance; i++){
+      const x = p.x + vx * i, y = p.y + vy * i, c = charEn(x, y);
+      if(c === '~') return {tx: x, ty: y, d: i, vx, vy};
+      if(c !== '&' && c !== '=' && c !== '-') return null;   // un árbol, una roca…: ahí no se tira
+    }
+    return null;
+  };
+  const [fx, fy] = pescaDir(), de_frente = probar(fx, fy);
+  if(de_frente) return de_frente;
+  let mejor = null;
+  for(const [vx, vy] of [[-1, 0], [1, 0], [0, 1], [0, -1]]){ const o = probar(vx, vy); if(o && (!mejor || o.d < mejor.d)) mejor = o; }
+  return mejor;
+}
+const pescaGirar = o => { if(o) advDir = o.vx < 0 ? 'izq' : o.vx > 0 ? 'der' : o.vy < 0 ? 'arriba' : 'abajo'; };
+function pescaDockCerca(radio){
+  const p = pescaPie(); let mejor = null;
+  for(let dy = -radio; dy <= radio; dy++) for(let dx = -radio; dx <= radio; dx++){
+    if(charEn(p.x + dx, p.y + dy) !== '&') continue;
+    const d = Math.max(Math.abs(dx), Math.abs(dy));
+    if(!mejor || d < mejor.d) mejor = {x: p.x + dx, y: p.y + dy, d};
+  }
+  return mejor;
+}
+function pescaTierraCerca(radio){
+  const p = pescaPie(); let mejor = null;
+  for(let dy = -radio; dy <= radio; dy++) for(let dx = -radio; dx <= radio; dx++){
+    const c = charEn(p.x + dx, p.y + dy);
+    if(c !== '=' && c !== '-') continue;
+    const d = Math.hypot(dx, dy) - (c === '=' ? .5 : 0);   // el muelle gana a la playa si están parejos
+    if(!mejor || d < mejor.d) mejor = {x: p.x + dx, y: p.y + dy, d};
+  }
+  return mejor;
+}
+const pescaPonerEn = (x, y) => { advPx = x * ADV_PX; advPy = y * ADV_PX - 3; advEje = {x: 0, y: 0}; };
+function pescaCancelar(){ clearTimeout(pescaTimer); pescaFase = 'libre'; pescaLinea = null; }
+
+function boteAlternar(){
+  if(pescaFase !== 'libre') return;
+  if(enBote){
+    const t = pescaTierraCerca(3);
+    if(!t) return pescaAviso('⚓ Acercate al muelle o a la playa para bajar.');
+    pescaPonerEn(t.x, t.y); enBote = false;
+    return pescaAviso('Bajaste del bote.');
+  }
+  if(montura) return pescaAviso('Bajate de la montura para subir al bote.');
+  const d = pescaDockCerca(2);
+  if(!d) return pescaAviso('⛵ Acercate a un bote amarrado en el muelle.');
+  pescaPonerEn(d.x, d.y); enBote = true;
+  advDir = 'arriba';
+  pescaAviso('⛵ ¡A bordo! Remá con el joystick. Lejos del muelle pican los mejores.');
+}
+
+function pescarAccion(){
+  if(pescaFase === 'pica') return pescaTirar();
+  if(montura) return pescaAviso('Bajate de la montura para pescar 🎣');
+  if(pescaFase !== 'libre' || enCurso.has('pescar')) return;
+  const c = canas[canaSel];
+  if(!c) return pescaAviso('Comprá una caña en la Tienda 🛒 y elegila en la Mochila 🎒.');
+  const o = pescaObjetivo();
+  if(!o) return pescaAviso('No hay agua a mano: acercate al borde del muelle o de la orilla 🎣');
+  pescaGirar(o);
+  const t = pescaPie();
+  enCurso.add('pescar');
+  accionServidor('pescar', {x: t.x, y: t.y, tx: o.tx, ty: o.ty, bote: enBote}).then(res => {
+    if(!res.ok) return;
+    const r = res.resultado;
+    pescaFase = 'espera'; pescaLinea = {tx: o.tx, ty: o.ty, t0: Date.now(), profunda: !!r.profunda};
+    pescaUI();
+    pescaTimer = setTimeout(() => {
+      pescaFase = 'pica'; pescaLinea.pica = Date.now();
+      pescaUI();   // el botón pasa a ¡TIRÁ! en el mismo instante (si no, quedaba desactivado hasta el próximo repaso de 200 ms)
+      try{ if(navigator.vibrate) navigator.vibrate(80); }catch(e){}
+      pescaTimer = setTimeout(() => { if(pescaFase === 'pica'){ pescaCancelar(); pescaPerdido(); } }, r.ventana + 300);   // pasó la ventana: se pregunta qué era (el servidor dice cuál se escapó)
+    }, r.espera);
+  }).catch(() => {}).then(soltar('pescar'));
+}
+function pescaPerdido(){
+  accionServidor('pescaRecoger', {}).then(res => { if(res.ok) pescaAviso(res.resultado.id ? `🐟 ¡Se te escapó un ${POR_ID_C[res.resultado.id].name}! Tirá más rápido cuando se hunda la boya.` : '🐟 Se escapó… tirá más rápido cuando se hunda la boya.'); }).catch(() => {});
+}
+function pescaChispa(tipo, n, x, y){
+  for(let i = 0; i < n; i++) pescaChispas.push({tipo, x: x * ADV_PX + 8 + (Math.random() - .5) * 6, y: y * ADV_PX + 8, vx: (Math.random() - .5) * 38, vy: -(48 + Math.random() * 38), t0: Date.now() + i * 70});
+}
+function pescaTirar(){
+  if(pescaFase !== 'pica' || enCurso.has('pescar')) return;
+  enCurso.add('pescar'); clearTimeout(pescaTimer);
+  const l = pescaLinea;
+  accionServidor('pescaRecoger', {}).then(res => {
+    pescaFase = 'libre'; pescaLinea = null;
+    if(!res.ok) return;
+    const r = res.resultado;
+    if(r.tipo === 'pokemon'){ if(!encuentro){ iniciarEncuentro(POR_ID_C[r.id]); encuentro.pesca = r.captura || 1; renderEncuentro(); } }
+    else if(r.tipo === 'monedas'){ pescaChispa('moneda', Math.min(12, 4 + Math.round(r.n / 120)), l.tx, l.ty); advMensaje(`¡Saltaron <b>${r.n}</b> monedas del agua! 🪙`); try{ enviarPuntaje(); }catch(e){} }
+    else if(r.tipo === 'diamantes'){ pescaChispa('diamante', 4 + r.n * 2, l.tx, l.ty); advMensaje(`¡Pescaste <b>${r.n}</b> ${r.n > 1 ? 'diamantes' : 'diamante'}! 💎`); }
+    else if(r.tipo === 'temprano') pescaAviso(r.id ? `Tiraste antes de tiempo: se asustó un ${POR_ID_C[r.id].name}.` : 'Tiraste antes de tiempo: todavía no había picado.');
+    else if(r.tipo === 'escapo') pescaAviso(r.id ? `🐟 ¡Se te escapó un ${POR_ID_C[r.id].name}!` : '🐟 Se escapó… tirá más rápido.');
+    else pescaAviso(r.tope ? '💎 Hoy ya llegaste al tope de diamantes de la pesca.' : ['Sólo algas… 🌿', 'Una bota vieja 🥾', 'No picó nada esta vez.'][Math.floor(Math.random() * 3)]);
+    if(r.rota) pescaAviso('🪝 ¡Se rompió la caña! Podés comprar otra en la Tienda.');
+    else if(r.d != null && r.d <= Math.ceil(r.max * .15)) pescaAviso('⚠️ A la caña le queda poco: ' + r.d + ' de ' + r.max + '.');
+    if(typeof abrirMochilaSiAbierta === 'function') abrirMochilaSiAbierta();
+  }).catch(() => { pescaFase = 'libre'; pescaLinea = null; }).then(soltar('pescar'));
+}
+
+/* dibujo en el mapa: línea, boya, signo "!" y chispas de monedas / diamantes (se llama desde advRender, con la cámara) */
+/* lo que se avisa a los demás de mi pesca (se suma al mensaje de posición): en bote y/o con la línea tirada [casillero x, y, 1 si pica] */
+function pescaParaEnviar(){
+  const x = {};
+  if(enBote) x.b = 1;
+  if(pescaLinea && (pescaFase === 'espera' || pescaFase === 'pica')) x.f = [pescaLinea.tx, pescaLinea.ty, pescaFase === 'pica' ? 1 : 0];
+  return x;
+}
+/* línea, boya y "!" de UN pescador (yo o cualquier otro): (px, py) = esquina del personaje en pantalla, (bx, by0) = donde cae la boya */
+function pescaLineaDibujo(ctx, ahora, px, py, dir, bx, by0, pica, t){
+  const hund = pica ? 2 + Math.sin(ahora / 55) * .8 : 0, by = by0 + hund + (pica ? 0 : Math.sin(t * 3.2) * .6);
+  const sx = px + 8 + (dir === 'der' ? 5 : dir === 'izq' ? -5 : 0), sy = py + 5;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = .7;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + bx) / 2, Math.min(sy, by) - 9, bx, by - 1); ctx.stroke();
+  // ondas alrededor de la boya (más marcadas cuando pica)
+  ctx.strokeStyle = pica ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)'; ctx.lineWidth = .6;
+  const r1 = 2.5 + ((ahora / (pica ? 220 : 700)) % 1) * (pica ? 6 : 4);
+  ctx.beginPath(); ctx.ellipse(bx, by0 + 2, r1, r1 * .45, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(Math.round(bx - 1.5), Math.round(by), 3, 2);
+  ctx.fillStyle = '#E5232B'; ctx.fillRect(Math.round(bx - 1.5), Math.round(by - 2), 3, 2);
+  if(pica){
+    const qx = px + 8, qy = py - 7;
+    ctx.fillStyle = '#FFD84A'; ctx.fillRect(Math.round(qx - 3), Math.round(qy - 6), 6, 8);
+    ctx.fillStyle = '#6B2E00'; ctx.fillRect(Math.round(qx - 1), Math.round(qy - 5), 2, 4); ctx.fillRect(Math.round(qx - 1), Math.round(qy), 2, 1);
+  }
+  ctx.restore();
+}
+function pescaDibujar(ctx, camX, camY){
+  const ahora = Date.now();
+  if(pescaLinea && advMapa === 'overworld')
+    pescaLineaDibujo(ctx, ahora, advPx - camX, advPy - camY, advDir, pescaLinea.tx * ADV_PX + 8 - camX, pescaLinea.ty * ADV_PX + 9 - camY, pescaFase === 'pica', (ahora - pescaLinea.t0) / 1000);
+  if(pescaChispas.length){
+    pescaChispas = pescaChispas.filter(c => ahora - c.t0 < 1400);
+    pescaChispas.forEach(c => {
+      const t = (ahora - c.t0) / 1000; if(t < 0) return;
+      const x = c.x + c.vx * t - camX, y = c.y + c.vy * t + 90 * t * t - camY;
+      if(c.tipo === 'moneda'){ ctx.fillStyle = '#B8860B'; ctx.fillRect(Math.round(x - 2), Math.round(y - 2), 4, 4); ctx.fillStyle = '#FFD84A'; ctx.fillRect(Math.round(x - 1), Math.round(y - 2), 3, 3); ctx.fillStyle = '#FFF3B0'; ctx.fillRect(Math.round(x - 1), Math.round(y - 1), 1, 1); }
+      else { ctx.fillStyle = '#1B8FB8'; ctx.fillRect(Math.round(x - 2), Math.round(y - 2), 4, 4); ctx.fillStyle = '#7FE8FF'; ctx.fillRect(Math.round(x - 1), Math.round(y - 2), 3, 3); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(Math.round(x - 1), Math.round(y - 1), 1, 1); }
+    });
+  }
+}
+
+/* botones de la pesca (sólo dentro de la Bahía) */
+function pescaUI(){
+  const box = document.getElementById('advPesca');
+  if(!box) return;
+  if(!pescaVisible()){ if(enBote) enBote = false; box.hidden = true; return; }
+  const t = pescaPie(), dentro = advAbierto && advMapa === 'overworld' && enZonaPescaTile(t.x, t.y);
+  if(!dentro){ box.hidden = true; if(enBote) enBote = false; if(pescaFase !== 'libre') pescaCancelar(); return; }
+  // red de seguridad: si se recargó con el bote o quedó sobre el agua sin bote, vuelve a tierra
+  const suelo = charEn(t.x, t.y);
+  if(!enBote && (suelo === '~' || suelo === '&') && !montadoVolando() && !montadoSurfea()){ const d = pescaTierraCerca(10); if(d) pescaPonerEn(d.x, d.y); }
+  if(!encuentro && !(typeof avistamientoActivo === 'function' && avistamientoActivo())) box.hidden = false; else { box.hidden = true; return; }
+  const c = canas[canaSel], info = document.getElementById('advPescaInfo'), pescar = document.getElementById('advPescarBtn'), bote = document.getElementById('advBoteBtn');
+  const max = c && CANAS_C[c.t] ? CANAS_C[c.t].resiste : 1;
+  const pescaOb = pescaLinea ? {nivel: pescaNivelC(pescaLinea.tx, pescaLinea.ty)} : (() => { const o = pescaObjetivo(); return o ? {nivel: pescaNivelC(o.tx, o.ty)} : null; })();
+  info.innerHTML = c ? `<b>${CANAS_C[c.t].nombre}</b><span class="adv-pesca-barra"><i style="width:${Math.max(3, Math.round(100 * c.d / max))}%;background:${c.d / max < .25 ? '#E5232B' : '#3DDC84'}"></i></span><small>${c.d}/${max}${enBote ? ' · ⛵' : ''}</small>${pescaOb ? `<span class="adv-pesca-nivel n${pescaOb.nivel}">🌊 ${PESCA_NIVELES_C[pescaOb.nivel]}</span>` : ''}` : 'Sin caña · comprala en la 🛒 Tienda';
+  pescar.disabled = !c || pescaFase === 'espera';
+  pescar.className = 'adv-pesca-btn principal' + (pescaFase === 'pica' ? ' pica' : '');
+  pescar.textContent = pescaFase === 'pica' ? '¡TIRÁ!' : pescaFase === 'espera' ? '⏳ Esperando…' : '🎣 Pescar';
+  const puedeSubir = !enBote && charEn(t.x, t.y) === '=' && !!pescaDockCerca(2);
+  bote.hidden = !(enBote || puedeSubir);
+  bote.textContent = enBote ? '⚓ Bajar' : '⛵ Subir al bote';
+  bote.disabled = pescaFase !== 'libre';
+}
+setInterval(() => { try{ pescaUI(); }catch(e){} }, 200);
+document.getElementById('advPescarBtn') && (document.getElementById('advPescarBtn').onclick = pescarAccion);
+document.getElementById('advBoteBtn') && (document.getElementById('advBoteBtn').onclick = boteAlternar);
+document.addEventListener('keydown', e => {   // barra espaciadora = pescar / tirar (si el panel está a la vista)
+  if(e.code !== 'Space' || e.repeat) return;
+  const box = document.getElementById('advPesca');
+  if(box && !box.hidden && advAbierto){ e.preventDefault(); pescarAccion(); }
+});
+
+/* Mochila: las cañas que tenés, con su resistencia; se elige con cuál pescar */
+const iconoCana = (tipo, px) => {
+  const c = (CANAS_C[tipo] || {}).color || '#999';
+  return `<svg class="cana-ico" viewBox="0 0 32 32" width="${px}" height="${px}" aria-hidden="true"><path d="M5 28 L24 6" stroke="#3E2812" stroke-width="4.2" stroke-linecap="round"/><path d="M5 28 L24 6" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="22" r="3.2" fill="#444" stroke="#999" stroke-width="1"/><path d="M24 6 Q30 8 28 17" stroke="#fff" stroke-width="1" fill="none"/><circle cx="28" cy="19" r="2.2" fill="#E5232B"/><path d="M26 19.5h4" stroke="#fff" stroke-width="1.2"/></svg>`;
+};
+function pescaMochilaHTML(){
+  if(!canas.length) return '<p class="mochila-nota">Todavía no tenés ninguna caña. Se compran en la Tienda 🛒 y se usan en la <b>Bahía de Pesca</b> (abajo a la izquierda del mapa).</p>';
+  return '<p class="mochila-nota">Tocá una para usarla. Se gastan al pescar y las más pesadas las cortan: cuando se rompen, hay que comprar otra.</p>' + canas.map((c, i) => {
+    const d = CANAS_C[c.t], pct = Math.max(3, Math.round(100 * c.d / d.resiste));
+    return `<div class="mochila-cana${i === canaSel ? ' elegida' : ''}">${iconoCana(c.t, 40)}<span class="txt"><b>${d.nombre}</b><span class="adv-pesca-barra"><i style="width:${pct}%;background:${c.d / d.resiste < .25 ? '#E5232B' : '#3DDC84'}"></i></span><small>${c.d} / ${d.resiste}</small></span>` +
+      `<button type="button" class="open-btn sec" data-cana-elegir="${i}"${i === canaSel ? ' disabled' : ''}>${i === canaSel ? 'En uso' : 'Usar'}</button></div>`;
+  }).join('');
+}
+function abrirMochilaSiAbierta(){ const p = document.getElementById('advMochilaPanel'); if(p && !p.hidden) abrirMochila(); }
+/* Tienda: las 4 cañas */
+function pescaTiendaSeccion(){
+  const sec = document.createElement('div');
+  sec.innerHTML = `<div style="font-family:'Baloo 2',sans-serif;font-size:13px;margin:14px 0 8px;">🎣 Cañas de pescar <span class="shop-sub">para la Bahía de Pesca · se gastan y se rompen</span></div>` +
+    Object.keys(CANAS_C).map(t => { const d = CANAS_C[t];
+      return `<div class="shop-row">${iconoCana(t, 36)}<span class="txt"><b>${d.nombre}</b>${d.pesca}<br>Aguanta ~${d.resiste} puntos de desgaste · tenés ${canas.filter(c => c.t === t).length}</span><button type="button" class="open-btn" style="padding:9px 14px" data-cana-comprar="${t}"${d.precioDiamantes ? (diamantes < d.precioDiamantes ? ' disabled' : '') : (coins < d.precio ? ' disabled' : '')}>${d.precioDiamantes ? d.precioDiamantes + ' 💎' : d.precio.toLocaleString('es-AR') + ' 🪙'}</button></div>`; }).join('');
+  return sec;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-cana-comprar],[data-cana-elegir]');
+  if(!b || b.disabled) return;
+  b.disabled = true;
+  const comprar = b.dataset.canaComprar !== undefined;
+  accionServidor(comprar ? 'canaComprar' : 'canaElegir', comprar ? {tipo: b.dataset.canaComprar} : {i: Number(b.dataset.canaElegir)}).then(res => {
+    if(res.ok && comprar) pescaAviso('🎣 ¡Comprada! Elegila en la Mochila 🎒 para usarla.');
+  }).catch(() => {}).then(() => { if(document.getElementById('shopOverlay').classList.contains('show')) renderTienda(); abrirMochilaSiAbierta(); });
+});
+
+/* Bahía de Pesca y monturas (02/12 Zeta): adentro sólo valen las de agua (Lapras y Gyarados) y sólo para llegar al muelle o a la orilla: con montura no se pesca ni sale nada nadando.
+   Quien entra con otra montura (de tierra o voladora) se baja solo en la playa. Vale para todos, no sólo para la cuenta de prueba. */
+function monturaProhibidaAca(clave){
+  if(advMapa !== 'overworld' || !clave || !MONTURAS[clave] || MONTURAS[clave].surfea) return false;
+  const t = pescaPie();
+  return enZonaPescaTile(t.x, t.y);
+}
+setInterval(() => {
+  try{
+    if(!montura || !advAbierto || !monturaProhibidaAca(montura) || enCurso.has('montura')) return;
+    const montadoAntes = montura; montura = null; const choca = advChoca(advPx, advPy); montura = montadoAntes;
+    if(choca) return;   // (volando sobre el agua no se puede bajar: ya se baja en cuanto pise tierra)
+    monturaElegirServidor(null);
+    advMensaje('🎣 En la Bahía de Pesca no se usan monturas, salvo las de agua. Te bajaste.');
+  }catch(e){}
+}, 400);

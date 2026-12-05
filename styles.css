@@ -285,6 +285,10 @@
   .adv-montbtn{right:128px;display:flex;align-items:center;justify-content:center;padding:0;}
   .adv-montbtn{overflow:hidden;}
   .adv-montbtn img{width:64px;height:48px;image-rendering:pixelated;margin-top:-10px;flex:none;}
+  .adv-montmenu{position:absolute;right:128px;bottom:66px;z-index:6;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;background:rgba(16,20,38,.94);border:1px solid rgba(255,255,255,.3);max-height:60%;overflow:auto;}
+  .adv-montmenu button{display:flex;align-items:center;gap:6px;background:transparent;color:#fff;border:0;border-radius:8px;padding:2px 10px 2px 2px;font:600 14px 'Baloo 2',sans-serif;cursor:pointer;text-align:left;}
+  .adv-montmenu button:active{background:rgba(255,255,255,.2);}
+  .adv-montmenu img{width:48px;height:36px;image-rendering:pixelated;flex:none;}
   .adv-montbtn.puesta{background:#2d6cdf;border-color:#a9c6ff;}
   .adv-npcbtn{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:4;height:44px;padding:0 18px;border-radius:22px;background:#2d6cdf;color:#fff;border:2px solid #a9c6ff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4);white-space:nowrap;}
   .adv-npcbtn:active{transform:translateX(-50%) scale(.96);}
@@ -319,6 +323,8 @@
   /* Pantalla de carga al entrar a la Aventura: manto negro con una pokébola que gira (se retira sola cuando el mapa ya está dibujado) */
   .adv-cargando{position:absolute;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;opacity:1;transition:opacity .4s ease;touch-action:none;}
   .adv-cargando[hidden]{display:none;}
+  .reinicio{position:fixed;inset:0;z-index:100000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;touch-action:none;}
+  .reinicio[hidden],.reinicio [hidden]{display:none;}
   .adv-cargando.fuera{opacity:0;pointer-events:none;}
   .pk-bola{width:68px;height:68px;border-radius:50%;border:5px solid #1c1c1c;box-sizing:border-box;position:relative;background:linear-gradient(#E53935 0 45%,#1c1c1c 45% 55%,#F4F4F4 55%);box-shadow:0 0 0 2px #fff3,0 0 28px rgba(229,57,53,.35);animation:pkGira 1s linear infinite;}
   .pk-bola::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#F4F4F4;border:5px solid #1c1c1c;box-sizing:border-box;animation:pkLatido 1s ease-in-out infinite;}
@@ -650,8 +656,8 @@
   .ar-log{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:9;max-width:60%;background:rgba(0,0,0,.6);border-radius:6px;padding:3px 10px;font-size:12px;line-height:1.35;text-align:center;pointer-events:none;}
   .ar-log:empty{display:none;}
   .ar-aviso{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:12;pointer-events:none;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:clamp(36px,12cqw,96px);color:#FFD54A;text-shadow:0 4px 0 #000,0 0 18px #000;white-space:nowrap;}
-  .ar-aviso.pop{animation:arPop .5s steps(6,end) both;}
-  @keyframes arPop{from{transform:translate(-50%,-50%) scale(2.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+  .ar-aviso.pop{animation:arPop .2s ease-out both;}   /* 30/11: la cuenta 3, 2, 1 se borraba antes de terminar de aparecer */
+  @keyframes arPop{from{transform:translate(-50%,-50%) scale(1.5);opacity:.6}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
   /* 12/11: los controles flotan sobre el escenario (sin franja azul): el estadio sigue por debajo */
   .ar-ctrl{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:6px 12px 10px;background:none;pointer-events:none;touch-action:none;}
   .ar-ctrl > *{pointer-events:auto;} .ar-hint{pointer-events:none;}
@@ -1597,3 +1603,67 @@ i.nv{display:inline-block;font-style:normal;font-family:'Baloo 2',sans-serif;fon
   .ar-stage.multi .ar-entro{top:158px;}
 }
 
+
+.det-piedra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0;font-size:13px;}
+.det-piedra span{flex:1 1 100%;}
+.det-piedra .open-btn{margin:0;font-size:12px;padding:8px 10px;}
+.det-piedra .piedra-ico{vertical-align:middle;margin-right:6px;}
+.adv-atajo[hidden],body.central .adv-atajo[hidden]{display:none;}
+.tienda-piedras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px;}
+.tienda-piedra{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:12px;border:2px solid rgba(128,128,160,.35);background:rgba(128,128,160,.12);color:inherit;font-family:'Baloo 2',sans-serif;font-size:12px;cursor:pointer;}
+.tienda-piedra small{opacity:.75;}
+.tienda-piedra:disabled{opacity:.45;cursor:default;}
+.mega-fila{display:flex;align-items:center;gap:10px;margin:6px 0;padding:8px;border-radius:12px;background:rgba(128,128,160,.14);text-align:left;font-family:'Baloo 2',sans-serif;}
+.mega-gema{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 25%,#fff,#b98cff 45%,#4a2a9c);}
+.mega-gema img{width:38px;height:38px;object-fit:contain;}
+.mega-txt{flex:1;display:flex;flex-direction:column;font-size:13px;line-height:1.25;}
+.mega-txt small{opacity:.8;}
+.mega-fila .open-btn{margin:0;width:auto;font-size:12px;padding:8px 10px;}
+.tienda-megas summary{cursor:pointer;font-family:'Baloo 2',sans-serif;font-size:13px;margin:12px 0 8px;}
+.mochila-nota{margin:0 0 10px;font-size:13px;opacity:.85;}
+.mochila-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.mochila-item{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 4px;line-height:1.25;}
+.mochila-item small{font-size:12px;}
+.mochila-item.vacio img{filter:grayscale(.8);opacity:.35;}
+.mochila-item.vacio b{opacity:.5;}
+
+/* 30/11 Zeta: los números de las peleas se tienen que ver en todas partes.
+   El reloj de la incursión quedaba tapado por los carteles de arriba y los PS no salían con el celular acostado ni con varios. */
+.ar-hud .ar-num{display:block;font:800 clamp(12px,2.4cqw,16px)/1.25 'Baloo 2',sans-serif;color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums;}
+.ar-hud.mini .ar-num{display:block;font-size:clamp(12px,2.4cqw,15px);text-align:center;min-height:1.25em;white-space:nowrap;}
+.ar-stage .ar-raid-t{top:calc(var(--ar-hud-h,70px) + 2px);z-index:13;font-size:24px;line-height:1.35;padding:0 14px;border:2px solid #FFD25E;border-radius:999px;background:rgba(5,8,20,.9);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ar-stage .ar-raid-t.poco{background:#c81e28;border-color:#fff;}
+.ar-stage.multi .ar-x,.ar-stage.multi .ar-son{top:calc(var(--ar-hud-h,70px) + 2px);}
+.ar-stage.multi .ar-chatbtn{top:calc(var(--ar-hud-h,70px) + 50px);}
+.ar-stage.multi .ar-dentro{top:calc(var(--ar-hud-h,70px) + 44px);}
+.ar-stage.multi .ar-ojo{top:calc(var(--ar-hud-h,70px) + 52px);}
+.ar-stage.multi .ar-entro{top:calc(var(--ar-hud-h,70px) + 110px);}
+@media (orientation:portrait){ .ar-root .ar-stage.multi .ar-log{top:calc(var(--ar-hud-h,70px) + 72px) !important;max-width:70%;} }
+
+/* ---------- Pesca (02/12): panel abajo al centro dentro de la Bahía, cañas en la Mochila ---------- */
+.adv-pesca{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:92vw;}
+.adv-pesca[hidden]{display:none;}
+.adv-pesca-info{white-space:nowrap;display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:12px;background:rgba(20,26,52,.86);color:#fff;font-size:12px;border:1px solid rgba(255,255,255,.3);}
+.adv-pesca-info small{opacity:.85;font-size:11px;}
+.adv-pesca-botones{display:flex;gap:8px;}
+.adv-pesca-btn{min-width:110px;padding:11px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:rgba(20,26,52,.9);color:#fff;font:700 15px 'Baloo 2',sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45);}
+.adv-pesca-btn.principal{background:linear-gradient(#3DA5F0,#1B6FC4);}
+.adv-pesca-btn.pica{background:linear-gradient(#FFD84A,#F29A00);color:#4A2A00;animation:pescaPica .35s ease-in-out infinite alternate;font-size:18px;}
+.adv-pesca-btn:disabled{opacity:.6;cursor:default;}
+@keyframes pescaPica{from{transform:scale(1);}to{transform:scale(1.1);}}
+.adv-pesca-barra{display:inline-block;width:64px;height:7px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;vertical-align:middle;}
+.adv-pesca-barra i{display:block;height:100%;border-radius:4px;}
+.mochila-cana{display:flex;align-items:center;gap:10px;padding:8px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);}
+.mochila-cana.elegida{border-color:#3DDC84;background:rgba(61,220,132,.1);}
+.mochila-cana .txt{flex:1;display:flex;flex-direction:column;gap:3px;font-size:13px;}
+.mochila-cana small{opacity:.8;}
+.cana-ico{flex:none;}
+.shop-row .cana-ico{margin-right:4px;}
+.adv-pesca-nivel{font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;background:#2C68C8;}
+.adv-pesca-nivel.n1{background:#2A7FB8;} .adv-pesca-nivel.n2{background:#5B3FB8;} .adv-pesca-nivel.n3{background:#B8860B;color:#fff;}
+
+/* arreglo 02/12: el panel de pesca no se tapa con los contadores de pokébolas (abajo a la izquierda) ni con los botones de abajo a la derecha */
+.adv-pesca{bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;}
+.adv-pesca-btn{min-width:0;white-space:nowrap;padding:10px 14px;font-size:14px;}
+.adv-pesca-btn.pica{font-size:17px;}
+.adv-pesca-info{max-width:94vw;}
